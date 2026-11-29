@@ -32,6 +32,10 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 | `build/pi5llm-30b.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model; plain, packed and gzip program files | Emulator only |
 | `build/pi5llm-probe.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
 
+## Ready-made files
+
+`release/pi4/` and `release/pi5/` hold the program and the boot files for each board (see `release/README.md`). The models are not in the repository.
+
 ## Documents
 
 | File | Content |
