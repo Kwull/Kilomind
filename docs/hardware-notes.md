@@ -79,6 +79,7 @@ First facts in this project that come from real hardware (probe photo; board rev
 | SD card, 1.8 V modes | The switch to 1.8 V works (card power cycled through the firmware's port expander pin 6, signals switched with pin 4). DDR50: 40 MB/s, shared part of the model in 13.9 s. SDR104: the controller's tuning does not finish within 40 blocks. Base clock of the SD controller: 100 MHz |
 | Screen position | The visible area needs 64 pixels of margin at the right, 28 at the left, 24 top and bottom |
 | CPU clock and speed | With `arm_boost=1` the firmware reports 1800 MHz. Tokens per second stay at 2.7, the same as at 1500 MHz: memory is the limit. Card with the cached loader: 43 MB/s |
+| Prefetch hints | `prfm` 10 cache lines ahead in the 2-bit and 3-bit kernels: no change, 2.7 t/s with and without |
 | Speed | 2.7 tokens per second with the 80-expert 30B model once all experts are in memory (owner's reading of the header) |
 | Keyboard | Teensy 4.1 with Frank Adams' laptop keyboard controller firmware on the Toshiba's own keyboard: a high-speed composite USB device with a boot-protocol keyboard interface |
 | Panel power over USB | The panel is powered through its USB touch cable from the Pi. Its touch controller must be given a USB configuration, or the panel goes dark (an addressed but unconfigured device may draw little current). The driver now configures every device it finds |
