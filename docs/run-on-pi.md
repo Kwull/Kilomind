@@ -21,7 +21,7 @@ On a first try, run the probe image before this one (`probe.md`). The probe chec
 
 ## What should happen
 
-1. The logo 10KILOMIND at the top left. At the bottom left the size of the program file (`21572 bytes` for the plain file) and `Raspberry Pi 5, 16 GB RAM`.
+1. The logo 10KILOMIND at the top left. At the bottom left the size of the program file (`10607 bytes`) and `Raspberry Pi 5, 16 GB RAM`.
 2. Right of the logo the model's name and `48 layers, 128 experts (8/token), vocab 92579, ctx 2048`.
 3. The expert map at the right fills with colour while the shared 590 MiB of the model load; the percentage stands in big letters at the top right. Then `loaded in ... s, ... MB/s`. At 90 MB/s this would take about 7 seconds. The real speed depends on the card state the firmware leaves, if it can be reused; the program's own card start goes up to 50 MHz, which gave 22 MB/s on the Pi 4.
 4. The prompt `> `. The model file holds the state after the system prompt, so nothing is computed or read for it.
@@ -48,15 +48,7 @@ Keys are the same as on the Pi 4: Enter, Backspace, Esc at the prompt for a new 
 
 ## Program files on the card
 
-The card's first partition (`PI5LLM`) has three copies of the program, and `config.txt` chooses one with its `kernel=` line:
-
-| File | Bytes | What it is |
-|---|---|---|
-| `kernel_2712.img` | 21,572 | The program plain. Default |
-| `kernel_pk.img` | 10,607 | The same, packed with its own unpacker |
-| `kernel_gz.img` | 12,812 | The same, gzip. The firmware has to unpack it; whether it does that for a program that is not a Linux kernel is unknown |
-
-To switch, put a `#` in front of the active `kernel=` line and remove the `#` in front of the one you want. `config.txt` also has a line for `kernel_probe.img`; that file is not on the present image.
+The card's first partition (`PI5LLM`) has one program file, `kernel_pk.img` (10,607 bytes): 10KILOMIND packed with its own unpacker. `config.txt` names it. The unpacked program (21,572 bytes) is a build step and is not on the card.
 
 ## Speed to expect
 

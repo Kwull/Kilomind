@@ -9,7 +9,7 @@
 | | Pi 4 release |
 |---|---|
 | Program on the card, packed with its own unpacker (`kernel_pk.img`) | 9,972 bytes |
-| The same program unpacked (`kernel8.img`) | 20,960 bytes |
+| The program once unpacked in memory | 20,960 bytes |
 | Card image | `build/kilomind-pi4.img`, 6.8 GiB |
 | Model | Qwen3-30B-A3B-Instruct-2507 at 2.7 bits per weight, the 80 most used of 128 experts per layer, context 2,048 tokens |
 | Speed, measured | 2.7 tokens per second with all experts in memory |
@@ -29,7 +29,7 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 |---|---|---|
 | `build/kilomind-pi4.img` (6.8 GiB) | 10KILOMIND for the Pi 4 with the 80-expert model | Runs on the owner's board |
 | `build/pi4-probe.img.xz` (1.2 MB) | Hardware probe for the Pi 4 | Has run on the owner's board; its work is done |
-| `build/pi5llm-30b.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model; plain, packed and gzip program files | Emulator only |
+| `build/pi5llm-30b.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model | Emulator only |
 | `build/pi5llm-probe.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
 
 ## Ready-made files
@@ -61,7 +61,7 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 tools/get-tools.sh               # once: assembler, emulator and FAT tools into .tools/ (Debian 13, no root needed)
 python3 -m venv .venv && .venv/bin/pip install numpy     # once: for the converter and the reference
 make build/term-pi4-packed.img   # the release: 10KILOMIND for the Pi 4, packed
-make build/term-pi4.img          # the same, plain
+make build/term-pi4.img          # the unpacked program, a build step
 make build/term-pi5-packed.img   # the Pi 5 version, packed
 make                             # the Pi 5 probe (plain, gzip and emulator builds)
 make image-pi4                   # build/pi4-probe.img.xz

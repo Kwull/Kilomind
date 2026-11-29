@@ -11,7 +11,7 @@ Layout (512-byte blocks):
 Usage:
   mkimage.py --out build/pi5llm-probe.img --kernel build/probe.img \
              [--kernel-gz build/probe-gz.img] [--test-mib 8] [--pad-mib 4096]
-  mkimage.py --update build/pi5llm.img --kernel build/term-pi5.img [--kernel-gz ...]
+  mkimage.py --update build/pi5llm.img --kernel-packed build/term-pi5-packed.img
 
 --update is for a file that already holds a model at block 0x90000 (written
 there by tools/convert.py --offset 0x12000000): only the partition table and
@@ -98,7 +98,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out")
     ap.add_argument("--update")
-    ap.add_argument("--kernel", required=True)
+    ap.add_argument("--kernel", help="a program that is not packed (the probe); stored under the board's default name")
     ap.add_argument("--kernel-gz")
     ap.add_argument("--board", default="pi5", choices=["pi5", "pi4"])
     ap.add_argument("--extra", action="append", default=[], metavar="NAME=FILE", help="one more file for the boot partition")
@@ -114,7 +114,6 @@ def main():
         # The Pi 4 needs its second-stage firmware on the card (the Pi 5 has it in the EEPROM).
         files = [
             ("config.txt", os.path.join(ROOT, "boot", "config-pi4.txt")),
-            ("kernel8.img", a.kernel),
             ("start4.elf", os.path.join(fw, "start4.elf")),
             ("fixup4.dat", os.path.join(fw, "fixup4.dat")),
             # The firmware does not start the program without the device tree file (tried on the
@@ -127,25 +126,29 @@ def main():
     else:
         files = [
             ("config.txt", os.path.join(ROOT, "boot", "config.txt")),
-            ("kernel_2712.img", a.kernel),
             ("bcm2712-rpi-5-b.dtb", os.path.join(fw, "bcm2712-rpi-5-b.dtb")),
             ("bcm2712d0-rpi-5-b.dtb", os.path.join(fw, "bcm2712d0-rpi-5-b.dtb")),
             ("overlays/bcm2712d0.dtbo", os.path.join(fw, "overlays", "bcm2712d0.dtbo")),
             ("COPYING.linux", os.path.join(fw, "COPYING.linux")),
         ]
+    plain = "kernel8.img" if a.board == "pi4" else "kernel_2712.img"
+    if a.kernel_packed:
+        # The terminal: the packed program is the only program file (config.txt names kernel_pk.img).
+        files.insert(1, ("kernel_pk.img", a.kernel_packed))
+    elif a.kernel:
+        # The probe is not packed: store it under the board's default name and name that in config.txt.
+        files.insert(1, (plain, a.kernel))
+        text = open(files[0][1]).read().replace("\nkernel=kernel_pk.img\n", "\nkernel=" + plain + "\n")
+        tmp = os.path.join(ROOT, "build", "config-" + a.board + "-plain.txt")
+        open(tmp, "w").write(text)
+        files[0] = ("config.txt", tmp)
+    else:
+        sys.exit("give --kernel-packed (terminal) or --kernel (probe)")
     if a.kernel_gz:
         files.append(("kernel_gz.img", a.kernel_gz))
-    if a.kernel_packed:
-        files.append(("kernel_pk.img", a.kernel_packed))
     for item in a.extra:
         name, path = item.split("=", 1)
         files.append((name, path))
-    if a.board == "pi4" and not a.kernel_packed:
-        # A card without the packed program (the probe): config.txt must name the plain one.
-        text = open(files[0][1]).read().replace("\nkernel=kernel_pk.img\n", "\nkernel=kernel8.img\n")
-        tmp = os.path.join(ROOT, "build", "config-pi4-plain.txt")
-        open(tmp, "w").write(text)
-        files[0] = ("config.txt", tmp)
     fat = make_fat(files)
 
     if a.update:

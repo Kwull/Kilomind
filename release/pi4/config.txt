@@ -1,10 +1,9 @@
 # 10KILOMIND on the Raspberry Pi 4: program without an operating system
 
 arm_64bit=1
-# The program packed with its own unpacker: the release, 9,972 bytes
+# The program, packed with its own unpacker. (On a probe card tools/mkimage.py puts the
+# probe's file name here.)
 kernel=kernel_pk.img
-# The same program not packed (for the probe card this is the only program file):
-#kernel=kernel8.img
 kernel_address=0x80000
 
 # The firmware files on this card

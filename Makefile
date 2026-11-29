@@ -214,13 +214,11 @@ clean:
 
 # The files of both boot partitions, for the repository (release/README.md). The models are not included.
 FW := boot/firmware
-release: $(B)/term-pi4.img $(B)/term-pi4-packed.img $(B)/term-pi5.img $(B)/term-pi5-packed.img
+release: $(B)/term-pi4-packed.img $(B)/term-pi5-packed.img
 	@mkdir -p release/pi4 release/pi5/overlays
 	cp $(B)/term-pi4-packed.img release/pi4/kernel_pk.img
-	cp $(B)/term-pi4.img release/pi4/kernel8.img
 	cp boot/config-pi4.txt release/pi4/config.txt
 	cp $(FW)/start4.elf $(FW)/fixup4.dat $(FW)/bcm2711-rpi-4-b.dtb $(FW)/LICENCE.broadcom release/pi4/
-	cp $(B)/term-pi5.img release/pi5/kernel_2712.img
 	cp $(B)/term-pi5-packed.img release/pi5/kernel_pk.img
 	cp boot/config.txt release/pi5/config.txt
 	cp $(FW)/bcm2712-rpi-5-b.dtb $(FW)/bcm2712d0-rpi-5-b.dtb $(FW)/COPYING.linux release/pi5/

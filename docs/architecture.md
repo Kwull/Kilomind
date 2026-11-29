@@ -11,7 +11,7 @@ Last change: 2026-11-29. The Raspberry Pi 4 build is the release and is describe
  |   start4.elf, fixup4.dat     |   the Pi 4's own firmware
  |   bcm2711-rpi-4-b.dtb        |
  |   config.txt                 |
- |   kernel_pk.img  (program)   |   packed, with its unpacker; kernel8.img is the same program plain
+ |   kernel_pk.img  (program)   |   packed, with its unpacker
  +------------------------------+
  | raw data from block 0x90000  |   read by the program itself
  |   model file                 |
@@ -29,7 +29,7 @@ Last change: 2026-11-29. The Raspberry Pi 4 build is the release and is describe
 
 The firmware does three things for the program: it loads the program file from the FAT partition, it sets up the screen and gives a framebuffer, and it answers requests through the mailbox (board revision with the RAM size, display size, the pins of its port expander, loading the VL805's firmware). Everything else is the program.
 
-The Pi 5 card has `config.txt`, `kernel_2712.img` (plain), `kernel_pk.img`, `kernel_gz.img` and the Pi 5 device tree files; its firmware is in the board's EEPROM. The Pi 5 build also has the debug UART as a second keyboard.
+The Pi 5 card has `config.txt`, `kernel_pk.img` and the Pi 5 device tree files; its firmware is in the board's EEPROM. The Pi 5 build also has the debug UART as a second keyboard.
 
 ## Start-up sequence
 
@@ -193,7 +193,7 @@ Built by `tools/mkimage.py`. Blocks are 512 bytes.
 | Block | Content |
 |---|---|
 | 0 | Partition table (MBR) |
-| 8192 | Partition 1: FAT32, 256 MiB, label `PI5LLM`. Pi 4 (`--board pi4`): `config.txt` (from `boot/config-pi4.txt`), `start4.elf`, `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, `kernel8.img` (plain) and `kernel_pk.img` (packed). Pi 5: `config.txt`, the device tree files, `kernel_2712.img`, `kernel_pk.img`, `kernel_gz.img` |
+| 8192 | Partition 1: FAT32, 256 MiB, label `PI5LLM`. Pi 4 (`--board pi4`): `config.txt` (from `boot/config-pi4.txt`), `start4.elf`, `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, `kernel_pk.img` (the packed program). Pi 5: `config.txt`, the device tree files, `kernel_pk.img`. A probe card has the probe under the board's default name (`kernel8.img` or `kernel_2712.img`) in place of `kernel_pk.img` |
 | 0x90000 | Raw data at a fixed position. In the terminal images: the model file. In the probe images: a read-test area (header block, then pattern blocks from 0x90008 with a CRC-32) |
 
 The firmware cannot load the model itself: a FAT32 file is limited to 4 GB, and the firmware loads files into low memory. So the firmware loads only the program, and the program reads the model from the raw partition.
@@ -350,9 +350,8 @@ The Makefile can ask for a fixed packed size (`PADTO_term-pi4`, checked by `tool
 
 | | Pi 4 release | Pi 5 version |
 |---|---|---|
-| Program plain | 20,960 (`kernel8.img`) | 21,572 (`kernel_2712.img`) |
+| Program unpacked in memory (a build step, not on the card) | 20,960 | 21,572 |
 | Packed with its unpacker (`kernel_pk.img`) | 9,972: 1,016 unpacker + 8,956 packed data | 10,607: 1,016 + 9,591 |
-| gzip | not built | 12,812 (`kernel_gz.img`) |
 | Zeroed working memory | 236 KB | 236 KB |
 
 What counts is the packed size. Under this packer, repeated instruction sequences cost almost nothing and text and tables cost nearly their full size, so plain sizes are a poor guide to where packed bytes go. Measured examples: the font (1,524 bytes plain) was 543 bytes of the packed file; an 8x8 font of half the plain size saves only 55 to 59 packed bytes; the whole USB keyboard path is the difference between 9,972 and the 8,311 bytes of the serial-keyboard variant, less the small serial input code.

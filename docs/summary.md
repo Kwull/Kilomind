@@ -21,7 +21,7 @@ Untested on any hardware: everything specific to the Pi 5 (addresses, RP1, PSCI 
 | | Pi 4 release | Pi 5 version |
 |---|---|---|
 | Program file, packed | 9,972 bytes (`kernel_pk.img`): 1,016 unpacker + 8,956 packed data | 10,607 bytes |
-| Program file, plain | 20,960 bytes (`kernel8.img`) | 21,572 bytes |
+| Program once unpacked in memory | 20,960 bytes | 21,572 bytes |
 | Model on the card | 80 of 128 experts per layer: 573 MiB shared part, 3,840 experts, 5.6 GiB of experts | all 128: 9.55 GiB, 590 MiB shared part, 6,144 experts of 1.49 MiB |
 | Card image | `build/kilomind-pi4.img`, 6.8 GiB | `build/pi5llm-30b.img`, 9.83 GiB |
 | Context | 2,048 tokens | 2,048 tokens |

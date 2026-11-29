@@ -16,11 +16,11 @@ The first partition (FAT32) needs five files:
 | `config.txt` | Names the program file, sets the panel's display mode, `force_turbo=1` and `arm_boost=1` |
 | the program | `kernel_pk.img`, 9,972 bytes: the program packed, with its own unpacker |
 
-The image holds the program a second time as `kernel8.img` (20,960 bytes, the same program plain). `config.txt` names the packed file. For the plain one put a `#` in front of `kernel=kernel_pk.img` and remove the `#` in front of `kernel=kernel8.img`. The number at the bottom left of the screen says which file ran. The file that is not named can be deleted.
+The packed file is the only program file on the card. The unpacked program (20,960 bytes) is a build step and is not shipped. The number at the bottom left of the screen is the size of the file that ran.
 
 The model is not a file: it sits behind the partition, from block 0x90000 of the card.
 
-`build/pi4-card/` has all six files of the boot partition (the five above and `kernel8.img`), for copying onto a card that was flashed before.
+`release/pi4/` in the repository has the five files (and Broadcom's licence text), for copying onto a card that was flashed before.
 
 ## Steps
 

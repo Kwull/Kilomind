@@ -11,24 +11,7 @@ Both are in `build/`. Checksums are in `build/SHA256SUMS`.
 | `pi5llm-probe.img.xz` | 100 KB (318 MB on the card) | The hardware probe: one screen of measurements |
 | `pi5llm-30b.img` | 9.83 GiB | 10KILOMIND with the full Qwen3-30B-A3B-Instruct-2507 |
 
-The terminal card holds three program files; `config.txt` on its first partition (`PI5LLM`) chooses one with the `kernel=` line:
-
-| File | Bytes | What it is |
-|---|---|---|
-| `kernel_2712.img` | 21,572 | The program as it is. Default |
-| `kernel_pk.img` | 10,607 | The same, packed with its own unpacker |
-| `kernel_gz.img` | 12,812 | The same, gzip. The firmware has to unpack it |
-
-To switch: put the card in a PC, open `config.txt`, put a `#` in front of the active `kernel=` line and remove the `#` in front of the one you want. `config.txt` also names `kernel_probe.img`; that file is not on the present image.
-
-## What you need
-
-- Raspberry Pi 5 with 16 GB, Active Cooler, 5 A power supply. The 30B image does not fit the 8 GB board (it stops with `E04`); the probe runs on both.
-- SD card, 16 GB or more. Everything on it is erased.
-- Any HDMI monitor on HDMI0, the port next to the power connector.
-- USB keyboard, wired, plugged directly into the Pi before power-on.
-- A phone for photos.
-- Optional and very useful if something fails: Raspberry Pi Debug Probe on the 3-pin UART connector, 115200 baud. Everything on screen also goes there, and typing there works like the keyboard.
+The terminal card holds one program file, `kernel_pk.img` (10,607 bytes): 10KILOMIND packed with its own unpacker. `config.txt` on the first partition (`PI5LLM`) names it. The unpacked program (21,572 bytes) is a build step and is not on the card.
 
 ## Test 1: the probe (about 5 minutes)
 
@@ -55,7 +38,7 @@ What the report decides:
 
 If nothing appears, see "If nothing appears" in `probe.md`.
 
-## Test 2: the terminal, plain program (about 15 minutes)
+## Test 2: the terminal (about 15 minutes)
 
 Do this even if the probe showed problems with USB; the UART works as a keyboard.
 
@@ -64,7 +47,7 @@ Do this even if the probe showed problems with USB; the UART works as a keyboard
 
 What should happen, in order:
 
-1. The logo 10KILOMIND at the top left; at the bottom left `21572 bytes` and `Raspberry Pi 5, 16 GB RAM`.
+1. The logo 10KILOMIND at the top left; at the bottom left `10607 bytes` and `Raspberry Pi 5, 16 GB RAM`. The unpacker needs a moment before anything is drawn; how long is not measured on a Pi 5 (on the Pi 4 the packed program runs).
 2. Right of the logo the model's name and `48 layers, 128 experts (8/token), vocab 92579, ctx 2048`.
 3. The expert map at the right fills with colour while the shared part loads; the percentage stands at the top right. Then `loaded in ... s, ... MB/s`.
 4. The prompt `> ` with a blinking block.
@@ -93,21 +76,6 @@ Error lines:
 | `E05 expert n` | One expert could not be read, also on the second try |
 | `!! exception: esr .. pc .. addr ..` | A CPU fault; the three numbers say what and where |
 | Prompt appears, keyboard dead | The USB driver did not get the keyboard going. Use the UART |
-
-## Test 3: the packed program (5 minutes)
-
-Only if test 2 worked.
-
-1. In `config.txt`: `#` in front of `kernel=kernel_2712.img`, remove the `#` in front of `kernel=kernel_pk.img`.
-2. Power on and measure with a stopwatch from power-on to the logo.
-
-Expected: the same as test 2, with `10607 bytes` at the bottom left. The unpacker needs time before anything is drawn. That time is not measured on either board; on the Pi 4 the packed program runs.
-
-Note: does it boot, and the stopwatch time compared with test 2.
-
-## Test 4: gzip (2 minutes, optional)
-
-Same as test 3 with `kernel=kernel_gz.img`. The size at the bottom left is `21572` again (the firmware unpacked it). If the packed program works this file is not needed.
 
 ## What I expect to be wrong
 

@@ -299,3 +299,9 @@ Short notes on what was done and found, newest last. Facts that later work depen
   debug UART and start-up checks, because it has never run on a real Pi 5 and the owner has none.
 - 2026-11-29: docs brought to the current state (README, summary, requirements, architecture, optimisation, roadmap, run-on-pi4, and the Pi 5 documents marked untested on hardware). Corrections found on the way: the Pi 4 model's shared part is 573 MiB (591 was the Pi 5 model's); config-pi4.txt now starts the packed file by default (mkimage writes kernel8.img for a card without it, such as the probe); build/pi4-card has all six boot files; stale comments fixed. Full emulator suites pass on the final sources (make test, test-engine, test-experts, hub keyboard, card load).
 - release/ added to the repository: program and boot files for both boards, SHA256SUMS, 'make release'. Models stay out. Two local commits on main; push to github.com/Kwull/Kilomind is blocked here (no credentials on this machine).
+- Owner 2026-11-29: the unpacked program is a build step, not a deliverable. Cards and `release/`
+  now hold the packed program only (`kernel_pk.img`); `kernel8.img` and `kernel_2712.img` are gone
+  from the terminal cards, from `release/` and from both `config.txt` files. `tools/mkimage.py`
+  takes `--kernel-packed` for a terminal card; `--kernel` alone is for the probe, which is not
+  packed, and puts its file name into `config.txt`. The Pi 5 device-test loses its separate
+  "packed" and "gzip" tests: the packed file is what test 2 runs.
