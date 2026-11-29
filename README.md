@@ -1,6 +1,20 @@
 # 10KILOMIND
 
+A 30-billion-parameter language model on a Raspberry Pi 4, with no operating system, run by a program of 9,972 bytes.
+
+[![10KILOMIND on a Toshiba T1200: three questions answered at 2.7 tokens per second, the expert map lit at the right](docs/screenshots/toshiba-hero.jpg)](https://kw.gl/posts/kilomind/)
+
+- Blog post with the whole story: [A 30B AI in 10 KB, no OS, on a 1987 laptop](https://kw.gl/posts/kilomind/)
+- Video of the machine, at 4x speed: [youtube.com/watch?v=Kc0c76VGCHE](https://www.youtube.com/watch?v=Kc0c76VGCHE)
+- The keyboard, with sound: [youtube.com/shorts/cIn9e3WtNU4](https://youtube.com/shorts/cIn9e3WtNU4)
+
+[![Video: 10KILOMIND on the Toshiba T1200, 4x speed](https://img.youtube.com/vi/Kc0c76VGCHE/maxresdefault.jpg)](https://www.youtube.com/watch?v=Kc0c76VGCHE)
+
 10KILOMIND is a chat terminal for a local language model that runs on a Raspberry Pi with no operating system. The program is written in AArch64 assembly and its file on the SD card is 9,972 bytes. It runs Qwen3-30B-A3B-Instruct-2507 from the same card: flash one image, power on, type.
+
+| Start-up: the map fills while the first 573 MiB load | Right after a cold boot: orange cells are experts read from the card |
+|---|---|
+| ![The start-up screen at 50.2 %, the expert map filling column by column](docs/screenshots/toshiba-loading.jpg) | ![Loaded in 13.0 s at 43 MB/s; the first question is being processed and orange cells show on the map](docs/screenshots/toshiba-cold-boot.jpg) |
 
 ## Status (2026-11-29)
 
@@ -19,7 +33,7 @@
 
 The speed is set by memory: the board gives the same 2.7 tokens per second at 1,500 MHz and at 1,800 MHz.
 
-The packed file has run on the board at 10,430 bytes. The present 9,972-byte build adds Esc for a new chat, forgetting of old turns when the context is full, the new name and prefetch hints, and has fewer start-up checks. It passes the emulator tests and is not yet confirmed on the board.
+The 9,972-byte release runs on the board at 2.7 tokens per second. The photos above were taken with the demo build: the release with a script that types the questions by itself (`docs/demo.md`), because the keyboard controller broke before the photo session. Esc for a new chat has run on the board that way. Forgetting old turns when the context is full has only run in the emulator.
 
 **A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/kilomind-pi5.img`) and 10,607 bytes packed (`build/kilomind-pi5-packed.img`). Its card image `build/kilomind-pi5-card.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
 

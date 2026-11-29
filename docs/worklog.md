@@ -328,3 +328,4 @@ Short notes on what was done and found, newest last. Facts that later work depen
   Pi 4 model with the packed twin (`kilomind-pi4emu-demo`): it unpacks, shows `9972 bytes` and
   `Raspberry Pi 4`, loads the model and types its first question by itself. Lesson: a build for the
   board gets one run in the Pi 4 emulator before it is handed over.
+- 2026-11-29: the owner's blog post is out (https://kw.gl/posts/kilomind/). README opens with its hero photo, links to the post and the videos (youtube Kc0c76VGCHE, shorts cIn9e3WtNU4) and two more photos of the real screen; the three photos are in docs/screenshots (toshiba-*.jpg). The photos show the demo build running on the board: first confirmation that it and Esc work there.
