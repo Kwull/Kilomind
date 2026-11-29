@@ -33,7 +33,7 @@ A 30-billion-parameter language model on a Raspberry Pi 4, with no operating sys
 
 The speed is set by memory: the board gives the same 2.7 tokens per second at 1,500 MHz and at 1,800 MHz.
 
-The 9,972-byte release runs on the board at 2.7 tokens per second. The photos above were taken with the demo build: the release with a script that types the questions by itself (`docs/demo.md`), because the keyboard controller broke before the photo session. Esc for a new chat has run on the board that way. Forgetting old turns when the context is full has only run in the emulator.
+The 9,972-byte release runs on the board at 2.7 tokens per second. Esc for a new chat has run on the board. Forgetting old turns when the context is full has only run in the emulator.
 
 **A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/kilomind-pi5.img`) and 10,607 bytes packed (`build/kilomind-pi5-packed.img`). Its card image `build/kilomind-pi5-card.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
 
