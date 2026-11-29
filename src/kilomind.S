@@ -149,11 +149,7 @@ s_noram:    .asciz "E04 needs %d MB of RAM\n"
     .balign 4
 
 font:
-.ifdef FONT8
-    .include "font8.inc"
-.else
     .include "font.inc"
-.endif
 
     .ascii  "MIND"                      // last bytes of the file: not zero, so the file ends here
 _file_end:

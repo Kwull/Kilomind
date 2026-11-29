@@ -9,22 +9,6 @@
 .equ MARGIN_X, 28                       // pixels left unused at the left and right edge
 .equ MARGIN_Y, 24                       // and at the top and bottom
 .endif
-// FONT8 (build option): glyphs of 8 x 8 dots (font8.inc) in place of 8 x 16.
-// FONT8 = 1: every dot twice as high, so the letters keep their size.
-// FONT8 = 2: square dots, letters half as high, twice the text rows.
-.ifdef FONT8
-.equ GLYPH_SH, 3                        // log2 of the rows in a glyph
-.if FONT8 == 2
-.equ CELL_SH, 3                         // log2 of the cell height in font dots
-.else
-.equ CELL_SH, 4
-.endif
-.else
-.equ GLYPH_SH, 4
-.equ CELL_SH, 4
-.endif
-.equ DOT_SH, CELL_SH - GLYPH_SH         // log2 of the height of a glyph dot, in units of the scale
-
 .ifndef MARGIN_R
 .equ MARGIN_R, MARGIN_X                  // the right edge can have its own
 .endif
@@ -76,7 +60,7 @@ con_init:
     ldr     w1, [x28, #V_H]
     sub     w1, w1, #2 * MARGIN_Y
     str     w1, [x28, #V_H]
-    lsl     w4, w3, #CELL_SH
+    lsl     w4, w3, #4
     udiv    w5, w1, w4
     str     w5, [x28, #V_ROWS]
     str     x0, [x28, #V_FB]            // the console is live from here
@@ -91,7 +75,7 @@ draw_cell:
     ldr     x9, [x28, #V_FB]
     ldr     w10, [x28, #V_PITCH]
     ldr     w11, [x28, #V_SCALE]
-    lsl     w3, w11, #CELL_SH           // cell height in pixels
+    lsl     w3, w11, #4                 // cell height in pixels
     mul     w3, w3, w1
     umull   x3, w3, w10
     add     x9, x9, x3
@@ -120,22 +104,15 @@ draw_cell:
     cset    w1, eq                      // the block
     csel    w2, wzr, w2, hs
     adr     x14, font
-    add     x14, x14, x2, lsl #GLYPH_SH
+    add     x14, x14, x2, lsl #4
     mov     w2, w17                     // 0, or where the wave is in this column
     mov     w4, #0                      // row of the glyph
 1:  ldrb    w5, [x14], #1
     cmp     w1, #0
     csinv   w5, w5, wzr, eq
-.ifdef FONT8
-    lsl     w3, w4, #4 - GLYPH_SH
-    msub    w0, w3, w13, w12            // colour of this glyph row
-    cbz     w2, 12f
-    add     w0, w2, w3, lsl #3          // header: red rises and falls along the wave,
-.else
     msub    w0, w4, w13, w12            // colour of this glyph row
     cbz     w2, 12f
     add     w0, w2, w4, lsl #3          // header: red rises and falls along the wave,
-.endif
     mvn     w3, w0                      // between blue and pink
     tst     w0, #0x80
     csel    w0, w0, w3, eq
@@ -144,11 +121,7 @@ draw_cell:
     orr     w0, w0, #0xff
     orr     w0, w0, #0x6000
 12:
-.if DOT_SH
-    lsl     w6, w11, #DOT_SH            // repeat each row `scale` times (twice that for a high dot)
-.else
     mov     w6, w11                     // repeat each row `scale` times
-.endif
 2:  mov     w15, w0
     cmp     w6, #1                      // last screen line of a font pixel: three quarters as bright
     ccmp    w11, #1, #0, eq
@@ -184,7 +157,7 @@ draw_cell:
     subs    w6, w6, #1
     b.ne    2b
     add     w4, w4, #1
-    cmp     w4, #1 << GLYPH_SH
+    cmp     w4, #16
     b.lo    1b
     ret
 
@@ -254,8 +227,8 @@ logo:
     b.lt    2f                          // screen too narrow: no map
     str     w1, [x28, #V_MAPX]
     ldr     w2, [x28, #V_SCALE]
-    lsl     w3, w2, #CELL_SH + 1
-    add     w3, w3, w2, lsl #CELL_SH    // 3 text rows of header
+    lsl     w3, w2, #5
+    add     w3, w3, w2, lsl #4          // 3 text rows of header
     str     w3, [x28, #V_MAPY]
     sub     w1, w1, #32                 // the text ends two letters before the map
     lsl     w2, w2, #3

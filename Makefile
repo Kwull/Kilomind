@@ -85,7 +85,7 @@ $(B)/$(1).img: $(B)/u/kilomind.S $(B)/u/kilomind.ld
 	$(OBJCOPY) -O binary $(B)/$(1).elf $(B)/$(1).bin
 	python3 tools/trim.py $(B)/$(1).bin $$@
 endef
-# A packed program: the unpacker (src/unpack.S) with the packed image behind it.
+# A packed program: the unpacker (src/uncm.S) with the packed image behind it.
 # $(1) = name of the unpacked build.
 $(B)/cmpack: tools/cmpack.c
 	@mkdir -p $(B)
@@ -121,9 +121,6 @@ $(eval $(call TERM,kilomind-virt-trace,--defsym VIRT=1 --defsym PRELOADED=1 --de
 # emulator with the screen size of the owner's panel (Waveshare 10.4HP-CAPQLED, 1600 x 720)
 $(eval $(call TERM,kilomind-virt-panel,--defsym VIRT=1 --defsym PRELOADED=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720))
 $(eval $(call PACKED,kilomind-virt-panel))
-# the same with the 8 x 8 font, high dots (1) and square dots (2)
-$(eval $(call TERM,kilomind-virt-panel-f8a,--defsym VIRT=1 --defsym PRELOADED=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720 --defsym FONT8=1))
-$(eval $(call TERM,kilomind-virt-panel-f8b,--defsym VIRT=1 --defsym PRELOADED=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720 --defsym FONT8=2))
 # emulator, model read from the emulated SD card
 $(eval $(call TERM,kilomind-virt-sd,--defsym VIRT=1))
 # the same with the screen size of the owner's panel
@@ -137,11 +134,6 @@ $(eval $(call TERM,kilomind-pi5,))
 # Raspberry Pi 4 (Cortex-A72: no dot-product instructions; no debug UART). The release build.
 PI4FLAGS := --defsym PI4=1 --defsym NODOT=1 --defsym NOUART=1
 $(eval $(call TERM,kilomind-pi4,$(PI4FLAGS)))
-# the same with the 8 x 8 font (see con.inc)
-$(eval $(call TERM,kilomind-pi4-f8a,$(PI4FLAGS) --defsym FONT8=1))
-$(eval $(call PACKED,kilomind-pi4-f8a))
-$(eval $(call TERM,kilomind-pi4-f8b,$(PI4FLAGS) --defsym FONT8=2))
-$(eval $(call PACKED,kilomind-pi4-f8b))
 # A fixed size for the packed Pi 4 program can be asked for here (PADTO_kilomind-pi4 := 10000 and the
 # filler count tools/padto.py then names in PADFLAG_kilomind-pi4). Not used: smaller is better.
 PADTO_kilomind-pi4 :=

@@ -65,7 +65,6 @@ One source tree gives every variant. The flags are assembler symbols (`--defsym 
 | `SD_LEAN` | Card start as one straight path for the owner's board: power cycle, 1.8 V, 4 data lines, DDR50, base clock taken as 100 MHz. No PIO read path, no fallback, no reuse of the firmware's card state, no mode report. A CPU fault halts |
 | `NOCRC` | No CRC-32 over the shared part or the experts |
 | `SERKBD` | Keyboard bytes come from the serial line (GPIO15); no USB, PCIe or hub code. Measured variant, not on the card |
-| `FONT8` | 8x8 font from `font8.inc`: 1 = high dots (same text size), 2 = square dots (half-height text). Measured variant, not used |
 | `PI4EMU` | QEMU's Raspberry Pi 4 model: the card is on the other SD controller. Without `LEAN` set by hand, such a build keeps the general card start and the checks |
 | `VIRT` | QEMU `virt` machine: Cortex-A76, PSCI, SDHCI and xHCI on PCI, ramfb screen. The machine the engine and the terminal are tested on |
 | `QEMU` | QEMU raspi4b with Pi 4 addresses, for the probe. `PI4` sets it too, since the real board shares these addresses |
@@ -83,7 +82,6 @@ One source tree gives every variant. The flags are assembler symbols (`--defsym 
 | `kilomind-pi4` (the release) | `PI4 NODOT NOUART`, and from `kilomind.S` `LEAN SD_LEAN NOCRC` | 20,960 / 9,972 |
 | `kilomind-pi5` | none | 21,572 / 10,607 |
 | `kilomind-pi4-ser` | `PI4 NODOT SERKBD` | 17,192 / 8,311 |
-| `kilomind-pi4-f8a`, `kilomind-pi4-f8b` | release flags and `FONT8=1` or `2` | 20,204 / 9,917 and 9,913 |
 | `kilomind-pi4-6` | release flags and `FORCE_EXPERTS=6` | not on the card |
 | `kilomind-pi4emu`, `kilomind-pi4emu-lean` | `PI4EMU`, screen size forced; the second with `LEAN` | emulator |
 | `kilomind-virt`, `kilomind-virt-sd`, `kilomind-virt-panel`, `kilomind-virt-big` and others | `VIRT` with or without `PRELOADED` | emulator |
@@ -145,7 +143,7 @@ The uncached view is for memory that something other than the CPU reads or write
 | `plat_pi4.inc` | Pi 4: `kbd_start` with the PCIe and VL805 bring-up |
 | `plat_virt.inc` | QEMU `virt`: screen through ramfb, PCI |
 | `kilomind.S` | `main`, error texts, the list of zeroed RAM areas |
-| `font.inc` | The font, 1,524 bytes. `font8.inc` is the unused 8x8 option |
+| `font.inc` | The font, 1,524 bytes |
 | `uncm.S` | The unpacker, 1,016 bytes. Not part of the program: it sits in front of the packed data in `kernel_pk.img` |
 | `probe.S`, `sdprobe.inc` | The probe and its SD test stage |
 

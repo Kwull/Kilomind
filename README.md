@@ -95,7 +95,6 @@ src/        assembly source for the Pi
   uncm.S        the unpacker in front of the packed program
   probe.S       the probe program; sdprobe.inc its SD test
   font.inc      generated from the Spleen 8x16 font
-  font8.inc     an 8x8 font, a build option that is not used (FONT8)
   order.txt     order of the program's units for the packer
 tools/      PC side
   convert.py    GGUF -> model file for the Pi          gguf.py, kquant.py   GGUF reading and unpacking
@@ -103,7 +102,7 @@ tools/      PC side
   units.py      cuts the program into units              order.py             searches their order for the packer
   padto.py      checks a fixed packed size if one is asked for (not used)
   ref.py        reference implementation in NumPy       mkimage.py           SD card image
-  mkfont.py, sizes.py, trim.py, ppm2png.py, get-tools.sh
+  mkfont.py, trim.py, ppm2png.py, get-tools.sh
 test/       emulator tests: run_qemu.py (probe), run_tok.py, run_engine.py, run_kilomind.py, ref_noise.py
 boot/       config-pi4.txt, config.txt (Pi 5); firmware/ has the firmware and device tree files
 third_party/  Spleen font with its licence
@@ -114,7 +113,6 @@ models/     model files (not in version control)
 ## Licences of included files
 
 - `third_party/spleen/`: Spleen font, BSD 2-Clause, copyright Frederic Cambus. `src/font.inc` is generated from it.
-- `src/font8.inc`: from the public-domain font8x8. Not part of the release.
 - `boot/firmware/`: device tree files from the Raspberry Pi firmware repository, GPL (see `COPYING.linux` there), and `start4.elf` and `fixup4.dat` under Broadcom's licence (`LICENCE.broadcom`). The board's firmware loads these files; they are not part of the program. The licence texts are left off the owner's card: put `LICENCE.broadcom` back on a card that is passed on.
 
-The project's own code, tools and docs are under the MIT licence (`LICENSE`). The files listed above keep their own licences. `src/font8.inc` (an unused build option) is from font8x8 by Daniel Hepper, public domain.
+The project's own code, tools and docs are under the MIT licence (`LICENSE`). The files listed above keep their own licences.

@@ -84,7 +84,7 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | SDR104 card mode on the Pi 4 | The controller's tuning does not finish. DDR50 is the mode in use |
 | 6 experts per token | 13% fewer bytes per token, perplexity +5%. The owner chose to stay at 8 |
 | Overclock | Not done; the speed is set by memory |
-| 8x8 font (`FONT8`) | 9,917 or 9,913 bytes against 9,972 |
+| 8x8 font (test build, removed again) | 9,917 or 9,913 bytes against 9,972 |
 | Keyboard on the serial line (`SERKBD`, no USB code) | 8,311 bytes packed, measured. The owner has not chosen it |
 | Packed file of exactly 10,000 bytes with filler | Built on 2026-11-29, then dropped: smaller is better |
 
@@ -110,6 +110,6 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | `docs/requirements.md`, `architecture.md`, `decisions.md` | What it must do, how it is built, why |
 | `docs/optimisation.md` | Everything done and not done for size, start-up and speed, with numbers |
 | `docs/hardware-notes.md` | What the board measured |
-| `docs/screenshots/` | Emulator screenshots; the newest are `10kilomind.png` and the `font-*` files |
+| `docs/screenshots/` | Two emulator screenshots of the current look: `10kilomind.png` (Pi 4 build while a question is typed) and `chat-emulator.png` (a short chat) |
 
 Build from nothing: `tools/get-tools.sh`, a Python venv with NumPy, `make build/kilomind-pi4-packed.img`, then the commands in `models.md`.

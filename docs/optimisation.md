@@ -38,7 +38,7 @@ Unpacked sizes by block, measured on the Pi 4 build before the cuts: keyboard ov
 | Option | Packed size | State |
 |---|---|---|
 | Keyboard on the serial line in place of USB (`SERKBD`, target `kilomind-pi4-ser`): no USB, PCIe or hub code | 8,311, measured with all current cuts | The owner has not chosen it. He kept the USB keyboard when asked on 2026-11-28 |
-| 8x8 font (`FONT8=1` high dots, `FONT8=2` square dots) | 9,917 and 9,913 | Not adopted: 55 to 59 bytes. The 8x16 glyphs pack to about a third, the 8x8 ones barely pack. My estimate had been 250 to 300 |
+| 8x8 font, built and measured as a test (high dots, square dots); the code is removed again | 9,917 and 9,913 | Not adopted: 55 to 59 bytes. The 8x16 glyphs pack to about a third, the 8x8 ones barely pack. My estimate had been 250 to 300 |
 | Bytecode interpreter for the drivers | about 7,000: my estimate of 2026-11-28 for the Pi 5 build, with bytecode for the drivers and without the SD fallback code | Not done: every bug harder to find |
 
 No measured option other than the serial keyboard gets near 8,000.

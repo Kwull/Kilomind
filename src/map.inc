@@ -279,7 +279,7 @@ map_init:
     ldr     w22, [x28, #V_MAPY]
     ldr     w0, [x28, #V_MDY]
     madd    w22, w20, w0, w22
-    lsl     w0, w21, #CELL_SH
+    lsl     w0, w21, #4
     add     w22, w22, w0
     sub     w22, w22, #1
     udiv    w22, w22, w0                // first text row below the map
