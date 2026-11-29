@@ -54,7 +54,7 @@ All code is position independent (only `adr`), so it runs at any load address th
 
 ## Build flags
 
-One source tree gives every variant. The flags are assembler symbols (`--defsym NAME=1` in the Makefile, or set in `term.S`).
+One source tree gives every variant. The flags are assembler symbols (`--defsym NAME=1` in the Makefile, or set in `kilomind.S`).
 
 | Flag | Effect |
 |---|---|
@@ -76,17 +76,17 @@ One source tree gives every variant. The flags are assembler symbols (`--defsym 
 | `MODEL_BASE`, `VIRT_RAM_GB`, `TRACE_PREFILL` | Emulator runs with the 30B image as RAM, and the typing-ahead trace |
 | `DEMO_KEYS` | Without a keyboard the terminal types three demo questions. No make target sets it any more |
 
-`term.S` sets `LEAN`, `SD_LEAN` and `NOCRC` itself when `PI4` is set and `PI4EMU` is not. The main targets:
+`kilomind.S` sets `LEAN`, `SD_LEAN` and `NOCRC` itself when `PI4` is set and `PI4EMU` is not. The main targets:
 
 | Target | Flags | Bytes plain / packed |
 |---|---|---|
-| `term-pi4` (the release) | `PI4 NODOT NOUART`, and from `term.S` `LEAN SD_LEAN NOCRC` | 20,960 / 9,972 |
-| `term-pi5` | none | 21,572 / 10,607 |
-| `term-pi4-ser` | `PI4 NODOT SERKBD` | 17,192 / 8,311 |
-| `term-pi4-f8a`, `term-pi4-f8b` | release flags and `FONT8=1` or `2` | 20,204 / 9,917 and 9,913 |
-| `term-pi4-6` | release flags and `FORCE_EXPERTS=6` | not on the card |
-| `term-pi4emu`, `term-pi4emu-lean` | `PI4EMU`, screen size forced; the second with `LEAN` | emulator |
-| `term-virt`, `term-virt-sd`, `term-virt-panel`, `term-virt-big` and others | `VIRT` with or without `PRELOADED` | emulator |
+| `kilomind-pi4` (the release) | `PI4 NODOT NOUART`, and from `kilomind.S` `LEAN SD_LEAN NOCRC` | 20,960 / 9,972 |
+| `kilomind-pi5` | none | 21,572 / 10,607 |
+| `kilomind-pi4-ser` | `PI4 NODOT SERKBD` | 17,192 / 8,311 |
+| `kilomind-pi4-f8a`, `kilomind-pi4-f8b` | release flags and `FONT8=1` or `2` | 20,204 / 9,917 and 9,913 |
+| `kilomind-pi4-6` | release flags and `FORCE_EXPERTS=6` | not on the card |
+| `kilomind-pi4emu`, `kilomind-pi4emu-lean` | `PI4EMU`, screen size forced; the second with `LEAN` | emulator |
+| `kilomind-virt`, `kilomind-virt-sd`, `kilomind-virt-panel`, `kilomind-virt-big` and others | `VIRT` with or without `PRELOADED` | emulator |
 
 ## Memory
 
@@ -144,7 +144,7 @@ The uncached view is for memory that something other than the CPU reads or write
 | `plat_pi5.inc` | `plat_init` for both boards: RAM size and screen from the firmware. Pi 5: clocks, fan pin, keyboard start |
 | `plat_pi4.inc` | Pi 4: `kbd_start` with the PCIe and VL805 bring-up |
 | `plat_virt.inc` | QEMU `virt`: screen through ramfb, PCI |
-| `term.S` | `main`, error texts, the list of zeroed RAM areas |
+| `kilomind.S` | `main`, error texts, the list of zeroed RAM areas |
 | `font.inc` | The font, 1,524 bytes. `font8.inc` is the unused 8x8 option |
 | `uncm.S` | The unpacker, 1,016 bytes. Not part of the program: it sits in front of the packed data in `kernel_pk.img` |
 | `probe.S`, `sdprobe.inc` | The probe and its SD test stage |
@@ -299,7 +299,7 @@ Sampling with temperature: answers are always the most likely token.
 
 ## Build and test
 
-`make build/term-pi4-packed.img` builds the release, `make build/term-pi5-packed.img` the Pi 5 version, `make` the probe. Other terminal variants are for the emulator or for measurements (see "Build flags" and the Makefile).
+`make build/kilomind-pi4-packed.img` builds the release, `make build/kilomind-pi5-packed.img` the Pi 5 version, `make` the probe. Other terminal variants are for the emulator or for measurements (see "Build flags" and the Makefile).
 
 Probe tests (`make test`):
 
@@ -316,9 +316,9 @@ Engine and terminal tests (`make test-engine`, need the small models):
 | `run_tok.py` | strings through the assembly tokenizer, compared with the Python tokenizer |
 | `run_engine.py`, one layer | hidden state and token scores against the reference, to 6 digits, for a 2/3-bit model and a 4-bit model |
 | `run_engine.py`, generation | chat prompt, 12 generated tokens, same tokens as the reference |
-| `run_term.py` | the terminal answers a typed question; the expected word is in the answer |
-| `run_term.py --usbkbd` | a line with capitals, digits and symbols typed on an emulated USB keyboard arrives unchanged |
-| `run_term.py` with the packed build | the packed program unpacks itself, boots and answers |
+| `run_kilomind.py` | the terminal answers a typed question; the expected word is in the answer |
+| `run_kilomind.py --usbkbd` | a line with capitals, digits and symbols typed on an emulated USB keyboard arrives unchanged |
+| `run_kilomind.py` with the packed build | the packed program unpacks itself, boots and answers |
 
 Tests of the expert path (`make test-experts`, need the 30B GGUF file; they use its first two layers with the expert order reversed and half the experts left out):
 
@@ -326,11 +326,11 @@ Tests of the expert path (`make test-experts`, need the 30B GGUF file; they use 
 |---|---|
 | `run_engine.py`, one layer, chat prompt | renumbered and removed experts, router rows, 8-bit cache: same best token and direction as the reference |
 | `run_engine.py`, two layers, short input | exact agreement with the reference |
-| `run_term.py` | the terminal runs the model with the stored start state |
+| `run_kilomind.py` | the terminal runs the model with the stored start state |
 
-Run by hand, not part of a make target: the engine built with `NODOT` on an emulated Cortex-A72 (`engtest-a72`), typing-ahead with a trace build (`term-virt-trace`), loading from the emulated SD card with and without checksums (`term-virt-sd`, `term-virt-sd-nocrc`), the keyboard behind an emulated hub, the 1600 x 720 layout (`term-virt-panel`), a chat past the context limit and Esc, the Pi 4 start-up code in QEMU's Pi 4 model (`term-pi4emu`, `term-pi4emu-lean`), and the 30B image itself (`term-virt-big`, option `--ramfile`). `worklog.md` has the results.
+Run by hand, not part of a make target: the engine built with `NODOT` on an emulated Cortex-A72 (`engtest-a72`), typing-ahead with a trace build (`kilomind-virt-trace`), loading from the emulated SD card with and without checksums (`kilomind-virt-sd`, `kilomind-virt-sd-nocrc`), the keyboard behind an emulated hub, the 1600 x 720 layout (`kilomind-virt-panel`), a chat past the context limit and Esc, the Pi 4 start-up code in QEMU's Pi 4 model (`kilomind-pi4emu`, `kilomind-pi4emu-lean`), and the 30B image itself (`kilomind-virt-big`, option `--ramfile`). `worklog.md` has the results.
 
-Most of these run on QEMU `virt` with `-cpu cortex-a76 -smp 4`. For the 30B model the SD image file itself is the emulated RAM (`run_term.py --ramfile`).
+Most of these run on QEMU `virt` with `-cpu cortex-a76 -smp 4`. For the 30B model the SD image file itself is the emulated RAM (`run_kilomind.py --ramfile`).
 
 What no emulator can check: the lean card start (no voltage switch in QEMU's card), the PCIe link and the VL805, the high-speed hub, speed, and everything specific to the Pi 5 (its addresses, the mailbox on real firmware, RP1, the fan pin, its SD controller).
 
@@ -342,7 +342,7 @@ Before packing, the program is laid out for the packer. `tools/units.py` cuts th
 
 `src/uncm.S` is the unpacker: 1,016 bytes in front of the packed data. It uses about 9.5 MB of RAM for its tables. It runs with the MMU off, so all its memory accesses are aligned (an unaligned word access faults in that state) and its data is uncached. The time it takes on the board was not measured.
 
-The Makefile can ask for a fixed packed size (`PADTO_term-pi4`, checked by `tools/padto.py`, filler bytes in the unpacker). It is not set: smaller is better.
+The Makefile can ask for a fixed packed size (`PADTO_kilomind-pi4`, checked by `tools/padto.py`, filler bytes in the unpacker). It is not set: smaller is better.
 
 ## Size
 

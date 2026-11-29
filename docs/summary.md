@@ -23,7 +23,7 @@ Untested on any hardware: everything specific to the Pi 5 (addresses, RP1, PSCI 
 | Program file, packed | 9,972 bytes (`kernel_pk.img`): 1,016 unpacker + 8,956 packed data | 10,607 bytes |
 | Program once unpacked in memory | 20,960 bytes | 21,572 bytes |
 | Model on the card | 80 of 128 experts per layer: 573 MiB shared part, 3,840 experts, 5.6 GiB of experts | all 128: 9.55 GiB, 590 MiB shared part, 6,144 experts of 1.49 MiB |
-| Card image | `build/kilomind-pi4.img`, 6.8 GiB | `build/kilomind-pi5.img`, 9.83 GiB |
+| Card image | `build/kilomind-pi4-card.img`, 6.8 GiB | `build/kilomind-pi5-card.img`, 9.83 GiB |
 | Context | 2,048 tokens | 2,048 tokens |
 | Card read speed | 43 MB/s, measured (DDR50, 1.8 V) | not measured |
 | Shared part loaded, prompt appears | 13.0 s, measured | about 7 s at 90 MB/s, estimated |
@@ -56,7 +56,7 @@ On the Pi 4 the speed is set by memory: 1,500 MHz and 1,800 MHz give the same 2.
 - **Polling only, one page table level, position-independent code.** No interrupts, no relocation. The packed program runs 512 KB above where the firmware loads it.
 - **Tests compare with the reference exactly on short cases and by tokens on long ones.** A single 8-bit rounding that falls the other way is amplified over layers; two correct implementations then differ in the last digits. `test/ref_noise.py` shows it.
 - **For the size on the card, regular code beats short code.** The packer predicts repeated instruction sequences almost for free. Replacing them with calls made the file bigger. (decisions 41, 50)
-- **One source tree, build flags per board.** The Pi 4 release is the same source with `PI4`, `NODOT`, `NOUART` and, set in `term.S` for the real board, `LEAN`, `SD_LEAN` and `NOCRC`. (`architecture.md`)
+- **One source tree, build flags per board.** The Pi 4 release is the same source with `PI4`, `NODOT`, `NOUART` and, set in `kilomind.S` for the real board, `LEAN`, `SD_LEAN` and `NOCRC`. (`architecture.md`)
 
 ## What the release does on screen
 
@@ -100,11 +100,11 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 
 | | |
 |---|---|
-| `src/` | The program. `term.S` is the terminal, `probe.S` the probe, `uncm.S` the unpacker |
+| `src/` | The program. `kilomind.S` is the terminal, `probe.S` the probe, `uncm.S` the unpacker |
 | `tools/` | Converter, reference, statistics, packer, image builder |
 | `test/` | Emulator tests. `make test`, `make test-engine`, `make test-experts` |
-| `build/kilomind-pi4.img`, `build/pi4-card/` | The release image; its two program files, `config.txt` and the device tree file |
-| `build/kilomind-pi5.img` | The Pi 5 image |
+| `build/kilomind-pi4-card.img`, `build/pi4-card/` | The release image; its two program files, `config.txt` and the device tree file |
+| `build/kilomind-pi5-card.img` | The Pi 5 image |
 | `models/` | GGUF files, usage statistics, text samples. Not for version control (10 GB) |
 | `docs/run-on-pi4.md` | How to run the release |
 | `docs/requirements.md`, `architecture.md`, `decisions.md` | What it must do, how it is built, why |
@@ -112,4 +112,4 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | `docs/hardware-notes.md` | What the board measured |
 | `docs/screenshots/` | Emulator screenshots; the newest are `10kilomind.png` and the `font-*` files |
 
-Build from nothing: `tools/get-tools.sh`, a Python venv with NumPy, `make build/term-pi4-packed.img`, then the commands in `models.md`.
+Build from nothing: `tools/get-tools.sh`, a Python venv with NumPy, `make build/kilomind-pi4-packed.img`, then the commands in `models.md`.

@@ -8,14 +8,14 @@ Both are in `build/`. Checksums are in `build/SHA256SUMS`.
 
 | File | Size | What it is |
 |---|---|---|
-| `kilomind-pi5-probe.img.xz` | 100 KB (318 MB on the card) | The hardware probe: one screen of measurements |
-| `kilomind-pi5.img` | 9.83 GiB | 10KILOMIND with the full Qwen3-30B-A3B-Instruct-2507 |
+| `kilomind-pi5-probe-card.img.xz` | 100 KB (318 MB on the card) | The hardware probe: one screen of measurements |
+| `kilomind-pi5-card.img` | 9.83 GiB | 10KILOMIND with the full Qwen3-30B-A3B-Instruct-2507 |
 
 The terminal card holds one program file, `kernel_pk.img` (10,607 bytes): 10KILOMIND packed with its own unpacker. `config.txt` on the first partition (`KILOMIND`) names it. The unpacked program (21,572 bytes) is a build step and is not on the card.
 
 ## Test 1: the probe (about 5 minutes)
 
-1. Flash `kilomind-pi5-probe.img.xz` with Raspberry Pi Imager: "Use custom", no OS customisation.
+1. Flash `kilomind-pi5-probe-card.img.xz` with Raspberry Pi Imager: "Use custom", no OS customisation.
 2. Card in, monitor and keyboard connected, power on.
 3. Watch the fan. The last line on screen says what the program does with the fan pin: seconds 0-15 untouched, 15-30 LOW, 30-45 HIGH, after that LOW.
 4. After about 70 seconds take a photo of the whole screen. On a screen lower than 1,000 pixels the probe uses its small font so that the report fits.
@@ -42,7 +42,7 @@ If nothing appears, see "If nothing appears" in `probe.md`.
 
 Do this even if the probe showed problems with USB; the UART works as a keyboard.
 
-1. Flash `kilomind-pi5.img` (Imager, "Use custom", no customisation; or `dd`). This takes several minutes.
+1. Flash `kilomind-pi5-card.img` (Imager, "Use custom", no customisation; or `dd`). This takes several minutes.
 2. Card in, power on.
 
 What should happen, in order:

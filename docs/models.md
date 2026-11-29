@@ -38,22 +38,22 @@ SD card image for the Pi 5 with the full 30B model (about 12 minutes, 7 of them 
 
 ```
 .venv/bin/python tools/convert.py models/Qwen3-30B-A3B-Instruct-2507-Q3_K_S-2.70bpw.gguf \
-    build/kilomind-pi5.img --ctx 2048 --offset 0x12000000 --stats models/expert-stats-30b.json
-make build/term-pi5.img
-python3 tools/mkimage.py --update build/kilomind-pi5.img --kernel-packed build/term-pi5-packed.img
+    build/kilomind-pi5-card.img --ctx 2048 --offset 0x12000000 --stats models/expert-stats-30b.json
+make build/kilomind-pi5.img
+python3 tools/mkimage.py --update build/kilomind-pi5-card.img --kernel-packed build/kilomind-pi5-packed.img
 ```
 
-`--offset 0x12000000` puts the model at block 0x90000 of the image. `mkimage.py --update` then writes the partition table and the boot partition around it. The result is flashed to a 16 GB or larger card. `--kernel-packed build/term-pi5-packed.img` adds the packed program as `kernel_pk.img`.
+`--offset 0x12000000` puts the model at block 0x90000 of the image. `mkimage.py --update` then writes the partition table and the boot partition around it. The result is flashed to a 16 GB or larger card. `--kernel-packed build/kilomind-pi5-packed.img` adds the packed program as `kernel_pk.img`.
 
-The Pi 4 image `build/kilomind-pi4.img` is made the same way with three differences: `convert.py` gets `--keep-experts 80` and `--experts-at` (the experts start 896 MiB into the model file, which is the first full GB of the board's memory behind the model's start at 128 MB); `mkimage.py` gets `--board pi4`, which puts `start4.elf`, `fixup4.dat`, the Pi 4 device tree file and `boot/config-pi4.txt` on the card; and the program files are `build/term-pi4.img` and `build/term-pi4-packed.img`. Its model file is 6.48 GiB with the gap, the image 6.8 GiB.
+The Pi 4 image `build/kilomind-pi4-card.img` is made the same way with three differences: `convert.py` gets `--keep-experts 80` and `--experts-at` (the experts start 896 MiB into the model file, which is the first full GB of the board's memory behind the model's start at 128 MB); `mkimage.py` gets `--board pi4`, which puts `start4.elf`, `fixup4.dat`, the Pi 4 device tree file and `boot/config-pi4.txt` on the card; and the program files are `build/kilomind-pi4.img` and `build/kilomind-pi4-packed.img`. Its model file is 6.48 GiB with the gap, the image 6.8 GiB.
 
 The same image in the emulator (the image file serves as the emulated RAM, nothing is copied):
 
 ```
-make build/term-virt-big.img
-.venv/bin/python test/run_term.py build/kilomind-pi5.img --ramfile 12 --kernel build/term-virt-big.img \
+make build/kilomind-virt-big.img
+.venv/bin/python test/run_kilomind.py build/kilomind-pi5-card.img --ramfile 12 --kernel build/kilomind-virt-big.img \
     --ask "What is the capital of France?" --shots demo
-truncate -s <original size> build/kilomind-pi5.img      # run_term.py grows the file to 12 GiB for the run
+truncate -s <original size> build/kilomind-pi5-card.img      # run_kilomind.py grows the file to 12 GiB for the run
 ```
 
 Reference answer from the GGUF file itself (about 25 s per token for the 30B):

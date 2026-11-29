@@ -10,7 +10,7 @@
 |---|---|
 | Program on the card, packed with its own unpacker (`kernel_pk.img`) | 9,972 bytes |
 | The program once unpacked in memory | 20,960 bytes |
-| Card image | `build/kilomind-pi4.img`, 6.8 GiB |
+| Card image | `build/kilomind-pi4-card.img`, 6.8 GiB |
 | Model | Qwen3-30B-A3B-Instruct-2507 at 2.7 bits per weight, the 80 most used of 128 experts per layer, context 2,048 tokens |
 | Speed, measured | 2.7 tokens per second with all experts in memory |
 | Card read speed, measured | 43 MB/s (DDR50 at 1.8 V) |
@@ -21,16 +21,16 @@ The speed is set by memory: the board gives the same 2.7 tokens per second at 1,
 
 The packed file has run on the board at 10,430 bytes. The present 9,972-byte build adds Esc for a new chat, forgetting of old turns when the context is full, the new name and prefetch hints, and has fewer start-up checks. It passes the emulator tests and is not yet confirmed on the board.
 
-**A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/term-pi5.img`) and 10,607 bytes packed (`build/term-pi5-packed.img`). Its card image `build/kilomind-pi5.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
+**A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/kilomind-pi5.img`) and 10,607 bytes packed (`build/kilomind-pi5-packed.img`). Its card image `build/kilomind-pi5-card.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
 
 Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for the release.
 
 | Image | Content | State |
 |---|---|---|
-| `build/kilomind-pi4.img` (6.8 GiB) | 10KILOMIND for the Pi 4 with the 80-expert model | Runs on the owner's board |
-| `build/pi4-probe.img.xz` (1.2 MB) | Hardware probe for the Pi 4 | Has run on the owner's board; its work is done |
-| `build/kilomind-pi5.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model | Emulator only |
-| `build/kilomind-pi5-probe.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
+| `build/kilomind-pi4-card.img` (6.8 GiB) | 10KILOMIND for the Pi 4 with the 80-expert model | Runs on the owner's board |
+| `build/kilomind-pi4-probe-card.img.xz` (1.2 MB) | Hardware probe for the Pi 4 | Has run on the owner's board; its work is done |
+| `build/kilomind-pi5-card.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model | Emulator only |
+| `build/kilomind-pi5-probe-card.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
 
 ## Ready-made files
 
@@ -60,11 +60,11 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 ```
 tools/get-tools.sh               # once: assembler, emulator and FAT tools into .tools/ (Debian 13, no root needed)
 python3 -m venv .venv && .venv/bin/pip install numpy     # once: for the converter and the reference
-make build/term-pi4-packed.img   # the release: 10KILOMIND for the Pi 4, packed
-make build/term-pi4.img          # the unpacked program, a build step
-make build/term-pi5-packed.img   # the Pi 5 version, packed
+make build/kilomind-pi4-packed.img   # the release: 10KILOMIND for the Pi 4, packed
+make build/kilomind-pi4.img          # the unpacked program, a build step
+make build/kilomind-pi5-packed.img   # the Pi 5 version, packed
 make                             # the Pi 5 probe (plain, gzip and emulator builds)
-make image-pi4                   # build/pi4-probe.img.xz
+make image-pi4                   # build/kilomind-pi4-probe-card.img.xz
 make test                        # emulator tests of the probe
 make test-engine                 # tokenizer, engine and terminal tests with the small models (needs models/)
 make test-experts                # expert path with two layers of the 30B model (needs its GGUF file)
@@ -91,7 +91,7 @@ src/        assembly source for the Pi
   plat_pi5.inc  firmware requests for memory size and screen (both boards), Pi 5 fan pin and keyboard start
   plat_pi4.inc  Pi 4: PCIe link to the VL805 USB chip, keyboard start
   plat_virt.inc QEMU virt: screen, PCI
-  term.S        the terminal program
+  kilomind.S        the terminal program
   uncm.S        the unpacker in front of the packed program
   probe.S       the probe program; sdprobe.inc its SD test
   font.inc      generated from the Spleen 8x16 font
@@ -104,7 +104,7 @@ tools/      PC side
   padto.py      checks a fixed packed size if one is asked for (not used)
   ref.py        reference implementation in NumPy       mkimage.py           SD card image
   mkfont.py, sizes.py, trim.py, ppm2png.py, get-tools.sh
-test/       emulator tests: run_qemu.py (probe), run_tok.py, run_engine.py, run_term.py, ref_noise.py
+test/       emulator tests: run_qemu.py (probe), run_tok.py, run_engine.py, run_kilomind.py, ref_noise.py
 boot/       config-pi4.txt, config.txt (Pi 5); firmware/ has the firmware and device tree files
 third_party/  Spleen font with its licence
 docs/       project documents and screenshots
@@ -117,4 +117,4 @@ models/     model files (not in version control)
 - `src/font8.inc`: from the public-domain font8x8. Not part of the release.
 - `boot/firmware/`: device tree files from the Raspberry Pi firmware repository, GPL (see `COPYING.linux` there), and `start4.elf` and `fixup4.dat` under Broadcom's licence (`LICENCE.broadcom`). The board's firmware loads these files; they are not part of the program. The licence texts are left off the owner's card: put `LICENCE.broadcom` back on a card that is passed on.
 
-No licence has been chosen for the project's own code yet.
+The project's own code, tools and docs are under the MIT licence (`LICENSE`). The files listed above keep their own licences. `src/font8.inc` (an unused build option) is from font8x8 by Daniel Hepper, public domain.

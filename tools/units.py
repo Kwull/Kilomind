@@ -81,7 +81,7 @@ def cmd_split(src, dst):
             split_file(p, os.path.join(dst, f), units, whole=".u.boot")
         elif f in ("defs.inc", "font.inc", "uncm.S", "probe.S", "sdprobe.inc"):
             open(os.path.join(dst, f), "w").write(open(p).read())
-        elif f == "term.S":
+        elif f == "kilomind.S":
             split_file(p, os.path.join(dst, f), units)
             s = open(os.path.join(dst, f)).read()
             assert s.count("\nfont:\n") == 1

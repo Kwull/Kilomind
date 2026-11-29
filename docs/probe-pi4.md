@@ -2,11 +2,11 @@
 
 On 2026-11-28 the owner's board turned out to be a Raspberry Pi 4 Model B with 8 GB (board revision d03115), and the project was pointed at that board. This was the first step: the same probe as for the Pi 5, built with Pi 4 addresses. Four images went to the owner's board on 2026-11-28: the first two gave a black screen, the third and fourth gave the report. Its work is done. What it measured is in `hardware-notes.md` under "Raspberry Pi 4 Model B 8 GB"; 10KILOMIND itself now runs on the board (`run-on-pi4.md`).
 
-File: `build/pi4-probe.img.xz` (1.2 MB; it is larger than the Pi 5 probe because a Pi 4 needs its firmware, `start4.elf`, on the card).
+File: `build/kilomind-pi4-probe-card.img.xz` (1.2 MB; it is larger than the Pi 5 probe because a Pi 4 needs its firmware, `start4.elf`, on the card).
 
 ## Steps
 
-1. Flash `pi4-probe.img.xz` with Raspberry Pi Imager: "Use custom", no OS customisation. Everything on the card is erased.
+1. Flash `kilomind-pi4-probe-card.img.xz` with Raspberry Pi Imager: "Use custom", no OS customisation. Everything on the card is erased.
 2. Card into the Pi 4, the panel on HDMI0 (the micro-HDMI port next to the power connector), power on.
 3. After about 70 seconds take a photo of the whole screen. The last line keeps updating; that is expected.
 

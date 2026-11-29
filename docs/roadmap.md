@@ -17,13 +17,13 @@ Last change: 2026-11-29.
 | Model loading from the SD card: staged, most used experts first | On the board: 43 MB/s in DDR50 at 1.8 V, shared part in 13.0 s. The release loads without checksums |
 | USB keyboard (xHCI, boot protocol, key repeat, US layout, one hub) | On the board, behind the VL805's hub, with the owner's Teensy 4.1 keyboard |
 | Packer and unpacker | On the board with the 10,430-byte build. Unpack time not measured |
-| Pi 4 card image | `build/kilomind-pi4.img`, 6.8 GiB, with the 9,972-byte program |
-| Pi 5 version | Builds (21,572 bytes plain, 10,607 packed), passes the emulator tests, image `build/kilomind-pi5.img` (9.83 GiB). Untested on hardware |
+| Pi 4 card image | `build/kilomind-pi4-card.img`, 6.8 GiB, with the 9,972-byte program |
+| Pi 5 version | Builds (21,572 bytes plain, 10,607 packed), passes the emulator tests, image `build/kilomind-pi5-card.img` (9.83 GiB). Untested on hardware |
 
 ## Open, in the order I would do them
 
 1. Run the 9,972-byte build on the board. To check: it boots with the trimmed start-up code, Esc gives a new chat, a long chat goes on past the full context, and whether the prefetch hints change the 2.7 tokens per second.
-2. The owner's choice for the 8,000-byte dream. The measured option is the serial keyboard variant (`term-pi4-ser`, 8,311 bytes packed), which gives up the USB keyboard.
+2. The owner's choice for the 8,000-byte dream. The measured option is the serial keyboard variant (`kilomind-pi4-ser`, 8,311 bytes packed), which gives up the USB keyboard.
 3. Sampling other than "best token" (temperature, top-k), if the owner wants it. It costs bytes.
 4. The Pi 5 version on a real board, if one is at hand: `device-test.md`.
 

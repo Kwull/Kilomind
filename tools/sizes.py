@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Size of each part of a built program, from its symbol table.
 
-  sizes.py build/term-pi5.elf
+  sizes.py build/kilomind-pi5.elf
 """
 import os
 import subprocess

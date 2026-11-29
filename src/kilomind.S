@@ -1,4 +1,4 @@
-// term.S - the chat terminal.
+// kilomind.S - the chat terminal.
 //
 // Build targets: Raspberry Pi 5 (default) and the QEMU "virt" machine
 // (--defsym VIRT=1). With --defsym PRELOADED=1 the model file is expected in

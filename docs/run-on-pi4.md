@@ -1,6 +1,6 @@
 # 10KILOMIND on the Raspberry Pi 4 (8 GB): the release
 
-`build/kilomind-pi4.img` (6.8 GiB) is the SD card image for the owner's Raspberry Pi 4 Model B with 8 GB: the program and Qwen3-30B-A3B-Instruct-2507 with the 80 most used of its 128 experts per layer, context 2,048 tokens. This is the version that runs on the board.
+`build/kilomind-pi4-card.img` (6.8 GiB) is the SD card image for the owner's Raspberry Pi 4 Model B with 8 GB: the program and Qwen3-30B-A3B-Instruct-2507 with the 80 most used of its 128 experts per layer, context 2,048 tokens. This is the version that runs on the board.
 
 The release is built for that one machine: the Waveshare 10.4HP-CAPQLED panel (1600 x 720) in its case, a keyboard on a USB 2 port, a card that does 1.8 V and DDR50. It has no fallbacks for other hardware.
 
@@ -24,7 +24,7 @@ The model is not a file: it sits behind the partition, from block 0x90000 of the
 
 ## Steps
 
-1. Flash `kilomind-pi4.img` with Raspberry Pi Imager ("Use custom", no OS customisation) to a card of 8 GB or more.
+1. Flash `kilomind-pi4-card.img` with Raspberry Pi Imager ("Use custom", no OS customisation) to a card of 8 GB or more.
 2. Keyboard into one of the black USB 2 ports. It must be there at power-on.
 3. Card into the Pi 4, power on.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the terminal in QEMU (virt machine), type questions into it, save screenshots.
 
-  run_term.py MODEL.p5m [--ask "question" ...] [--shots NAME] [--ram MB] [--timeout S]
-              [--kernel build/term-virt.img] [--ramfile GIB]
+  run_kilomind.py MODEL.p5m [--ask "question" ...] [--shots NAME] [--ram MB] [--timeout S]
+              [--kernel build/kilomind-virt.img] [--ramfile GIB]
 
 Keyboard input goes in through the emulated serial port. With --ramfile the SD
 image file is used as the emulated RAM (private mapping, the file is not
@@ -47,7 +47,7 @@ def main():
     ap.add_argument("--shots", default="term")
     ap.add_argument("--ram", type=int, default=3072)
     ap.add_argument("--timeout", type=int, default=1800)
-    ap.add_argument("--kernel", default=os.path.join(B, "term-virt.img"))
+    ap.add_argument("--kernel", default=os.path.join(B, "kilomind-virt.img"))
     ap.add_argument("--smp", type=int, default=4)
     ap.add_argument("--usbkbd", action="store_true",
                     help="type on an emulated USB keyboard (xHCI) instead of the serial port")

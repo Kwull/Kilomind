@@ -27,7 +27,7 @@ Pi 5 version: Raspberry Pi 5 with 16 GB, a card of 16 GB or larger, any HDMI mon
 | Id | Requirement | State |
 |---|---|---|
 | F1 | Boot from the SD card with no operating system | board |
-| F2 | One SD card image holds the program and the model; flashing that one file is the whole installation | board (`build/kilomind-pi4.img`) |
+| F2 | One SD card image holds the program and the model; flashing that one file is the whole installation | board (`build/kilomind-pi4-card.img`) |
 | F3 | Text screen on HDMI, 8x16 font, drawn double size from 1,600 pixels of screen width (on the owner's panel 94 columns inside the margins, 62 of them for text) | board |
 | F4 | Load the model from the SD card | board. The Pi 4 release loads without checksums (decision 66); the Pi 5 version verifies them |
 | F5 | Show load progress while the model loads | board: the expert map fills with colour and the percentage stands at the top right |
@@ -71,7 +71,7 @@ Pi 5 version: Raspberry Pi 5 with 16 GB, a card of 16 GB or larger, any HDMI mon
 | Id | Requirement |
 |---|---|
 | N1 | The packed program file on the card is below 10,000 bytes. Met: 9,972 bytes (`kernel_pk.img`, the program and its own unpacker) with every feature in the table above. Smaller is better |
-| N1a | The owner's dream is about 8,000 bytes. Open. The one measured way there is to give up the USB keyboard: with the keyboard on the serial line (`term-pi4-ser`, no USB, PCIe or hub code) the packed file is 8,311 bytes. The owner has not chosen it |
+| N1a | The owner's dream is about 8,000 bytes. Open. The one measured way there is to give up the USB keyboard: with the keyboard on the serial line (`kilomind-pi4-ser`, no USB, PCIe or hub code) the packed file is 8,311 bytes. The owner has not chosen it |
 | N2 | The program in memory has no limit of its own (owner, 2026-11-28). Now: 20,960 bytes of code, text and font, and 236 KB of zeroed working memory |
 | N3 | No table or data in the program that can live in the model file instead, except the font and the colour tables |
 

@@ -31,11 +31,11 @@ Short notes on what was done and found, newest last. Facts that later work depen
   to 7 digits (router, 8 experts, 2-bit experts, 3-bit attention, 5-bit k/v stored as 8-bit).
 - Tokenizer in assembly (`src/tok.inc`): 440 test strings (fixed, random, word-like), 0 differences
   from the Python tokenizer (`test/run_tok.py`).
-- Terminal (`src/term.S`, `src/chat.inc`) runs in QEMU virt with a ramfb screen and the serial port
-  as keyboard (`test/run_term.py`). Qwen3 0.6B: question answered correctly, 1.8 tokens/s emulated.
+- Terminal (`src/kilomind.S`, `src/chat.inc`) runs in QEMU virt with a ramfb screen and the serial port
+  as keyboard (`test/run_kilomind.py`). Qwen3 0.6B: question answered correctly, 1.8 tokens/s emulated.
 - The Python reference on the full 30B file: "The capital of France is Paris." (about 25 s per token).
 - Full 30B converted in 3 min 14 s, written inside the SD image file at block 0x90000
-  (`build/kilomind-pi5.img`, model part 10,471 MiB; the float32 embedding table is 758 MiB of that).
+  (`build/kilomind-pi5-card.img`, model part 10,471 MiB; the float32 embedding table is 758 MiB of that).
 - The full 30B runs in the terminal in the emulator and gives the same answer: 7 tokens at
   0.3 tokens/s emulated. For this run the image file is the emulated machine's RAM (private mapping,
   `-object memory-backend-file,...,share=off,reserve=off`), so the model needs no copy and the host
@@ -97,7 +97,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
   colour run in every glyph, scan lines, blinking block cursor, block cursor while the model works.
   The header stays when the text scrolls (tested with 8 turns).
 - Own packer: `tools/pack.py` + `src/unpack.S`. Pi 5 terminal (after shortening its messages) 18,232 -> 10,017 bytes including the
-  unpacker (gzip: 10,755). The packed emulator build boots and answers; `make build/term-pi5-packed.img`.
+  unpacker (gzip: 10,755). The packed emulator build boots and answers; `make build/kilomind-pi5-packed.img`.
   Tried and dropped: literal contexts from neighbouring bytes, a separate model for the literal after
   a match (both made it bigger).
 - 8-bit key/value cache in the engine (`pack_heads`, `fdot8`, `faxpy8`), reference and converter
@@ -118,7 +118,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
   yet: the emulator runs with the 30B model had it in memory already.
 - Boot self-display (`src/self.inc`) and the 1600 x 720 panel layout. Pi 5 terminal 19,324 -> 20,200
   bytes in memory, 10,277 -> 10,757 on the card. Emulator build with the panel's screen size:
-  `make build/term-virt-panel-packed.img`. Tested there (counter ends at the file size, 9,575 for that
+  `make build/kilomind-virt-panel-packed.img`. Tested there (counter ends at the file size, 9,575 for that
   build) and with a model loading from the emulated SD card (display runs during the load).
 - Size on the card, "needs nothing" round: 10,757 -> 10,229 bytes. Words stored highest byte first
   (-450), unpacker trimmed (-32), plain exit sequences back (-20 packed, +330 in memory), up to 11
@@ -133,7 +133,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
 - First photo from hardware: the board is a Raspberry Pi 4 Model B 8 GB, not a Pi 5. Its bootloader read
   our config.txt and stopped with "Firmware not found" (a Pi 4 needs start4.elf on the card). Nothing of
   the program ran. The owner decided to continue on the Pi 4.
-- Pi 4 probe: target `--defsym PI4=1`, image `build/pi4-probe.img.xz` (`make image-pi4`) with the Pi 4
+- Pi 4 probe: target `--defsym PI4=1`, image `build/kilomind-pi4-probe-card.img.xz` (`make image-pi4`) with the Pi 4
   firmware files. One new stage prints the CPU feature registers and the state of the PCIe link to the
   USB chip. Runs in QEMU raspi4b (there the SD, PCIe and memory stages fail as expected: the emulator
   has no card on that controller, no PCIe and 2 GB).
@@ -152,9 +152,9 @@ Short notes on what was done and found, newest last. Facts that later work depen
 - Fourth Pi 4 probe run on the board: all four cores run, memory read 3.5-3.9 GB/s in total whatever
   the number of cores, the margin frame is fully visible. The probe's work on this board is done.
 - Pi 4 port, steps 1 to 4: kernels without dot product (exact against the reference on an emulated
-  Cortex-A72), Pi 4 target for the terminal (`make build/term-pi4.img`, 21,984 bytes; packed 10,700),
+  Cortex-A72), Pi 4 target for the terminal (`make build/kilomind-pi4.img`, 21,984 bytes; packed 10,700),
   model view in the page table, converter option `--experts-at`, 50 MHz card mode, demo typing,
-  image `build/kilomind-pi4.img` with the 80-expert model. In QEMU's Pi 4 model the terminal boots
+  image `build/kilomind-pi4-card.img` with the 80-expert model. In QEMU's Pi 4 model the terminal boots
   from the card with the small model and answers, also packed.
 - Pi 4 USB, part of step 5: PCIe link and VL805 bring-up written (untestable in emulators); its
   result is printed as a `usb:` line. Found in the owner's bootloader log: the USB 2 ports sit behind
@@ -247,14 +247,14 @@ Short notes on what was done and found, newest last. Facts that later work depen
   (was 13.9 s, 40 MB/s); the footer reads CPU 1800 MHz; answers at 2.7 t/s (19 and 17 tokens), the
   same as at 1500 MHz. So the engine is limited by memory, not by the CPU: more CPU clock or faster
   kernels will not raise tokens per second; only fewer bytes read per token will.
-- Owner's decision 2026-11-28: no 6-experts-per-token kernel and no overclock. The Pi 4 stays at 8 experts per token, 1800 MHz (arm_boost), 2.7 t/s, 43 MB/s. kernel8_6.img removed from the card files; the make target term-pi4-6 stays.
+- Owner's decision 2026-11-28: no 6-experts-per-token kernel and no overclock. The Pi 4 stays at 8 experts per token, 1800 MHz (arm_boost), 2.7 t/s, 43 MB/s. kernel8_6.img removed from the card files; the make target kilomind-pi4-6 stays.
 - Size goal 8,000 bytes packed for the Pi 4 (2026-11-28). Start: 11,380. Without demo typing and
-  debug serial output (now the Pi 4 default flags): 11,161. Measured variant `term-pi4-ser`
+  debug serial output (now the Pi 4 default flags): 11,161. Measured variant `kilomind-pi4-ser`
   (`SERKBD`: keyboard bytes arrive on the serial line GPIO15, no USB, PCIe or hub code): 9,330.
   Unpacked sizes by block (Pi 4): keyboard over USB with PCIe and hub about 4,400 bytes, SD about
   2,200, weight kernels and exp 3,100, font 1,524. Waiting for the owner's choice of what to give up.
 - Owner's choice for the size goal: keep the USB keyboard; cut the SD code and the checksums.
-  Pi 4 build (`SD_LEAN`, `NOCRC`, set in `term.S` for the real board): the card start is one straight
+  Pi 4 build (`SD_LEAN`, `NOCRC`, set in `kilomind.S` for the real board): the card start is one straight
   path (power cycle, 1.8 V, 4 lines, DDR50, base clock taken as 100 MHz), no PIO, no fallback, no
   mode report; no CRC over the shared part or the experts (read errors the controller reports are
   still retried). USB step tracking and the `V_UD` stores removed (their report lines were gone).
@@ -265,7 +265,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
 - On the board: without bcm2711-rpi-4-b.dtb the firmware stays at its coloured test picture and does not start the program (owner's report; cause assumed, he removed several files at once). The device tree file is back on the card.
 - Confirmed on the board (photo): with the device tree file back, the packed program (footer: 10430 bytes) boots, the reduced card start loads the shared part in 13.0 s at 43 MB/s, the keyboard works, answers at 2.7 t/s. First run of the packed file and of the lean SD path on real hardware.
 - 2026-11-29: the program is now called **10KILOMIND** and its packed Pi 4 file is **exactly 10,000
-  bytes** (9,972 of program and unpacker, 28 filler bytes; `PADTO_term-pi4` in the Makefile fails the
+  bytes** (9,972 of program and unpacker, 28 filler bytes; `PADTO_kilomind-pi4` in the Makefile fails the
   build when the size is not 10,000 and names the filler count to set). Plain file: 20,960 bytes.
   - New: Esc at the prompt starts a new chat on an empty screen (`new_chat`). When the context is
     full the older half of the conversation is forgotten and the chat goes on (`trim`): the kept
@@ -289,12 +289,12 @@ Short notes on what was done and found, newest last. Facts that later work depen
     are in the engine already; next-row prefetch was the one missing. Effect on the board not yet measured.
   - Tests: engine against the reference (A76 and A72 builds) pass; chat past the context limit in
     the emulator (400 of 512 -> trimmed to 243, chat continues); Esc gives a new chat; trimmed
-    start-up code runs in QEMU's Pi 4 model (`term-pi4emu-lean`). Not run on the board yet.
-- Owner 2026-11-29: below 10,000 is as good as exactly 10,000, smaller is better, the dream is 8k. Filler removed: packed Pi 4 file 9,972 bytes. Measured with all current cuts: the serial-keyboard variant (term-pi4-ser, no USB code) is 8,311 bytes packed.
+    start-up code runs in QEMU's Pi 4 model (`kilomind-pi4emu-lean`). Not run on the board yet.
+- Owner 2026-11-29: below 10,000 is as good as exactly 10,000, smaller is better, the dream is 8k. Filler removed: packed Pi 4 file 9,972 bytes. Measured with all current cuts: the serial-keyboard variant (kilomind-pi4-ser, no USB code) is 8,311 bytes packed.
 - 8 x 8 font tried as a build option (FONT8=1 high dots, FONT8=2 square dots; font8.inc from the public-domain font8x8). Real packed sizes for the Pi 4: 9,917 and 9,913 against 9,972, so only 55 to 59 bytes saved, not the 250 to 300 I had estimated: the 8 x 16 glyphs pack to about a third, the 8 x 8 ones barely pack. Pictures in docs/screenshots/font-*.png. Not adopted.
 - Owner 2026-11-29: the 9,972-byte packed Pi 4 program is the release. The Pi 5 version is taken off
-  hold: built from the same sources (`term-pi5.img` 21,572 bytes plain, `term-pi5-packed.img` 10,607
-  packed), written into `build/kilomind-pi5.img` (full 128-expert model) and `build/pi5-card/`. It has
+  hold: built from the same sources (`kilomind-pi5.img` 21,572 bytes plain, `kilomind-pi5-packed.img` 10,607
+  packed), written into `build/kilomind-pi5-card.img` (full 128-expert model) and `build/pi5-card/`. It has
   everything the Pi 4 release has on screen and in the chat, and keeps the card fallbacks, checksums,
   debug UART and start-up checks, because it has never run on a real Pi 5 and the owner has none.
 - 2026-11-29: docs brought to the current state (README, summary, requirements, architecture, optimisation, roadmap, run-on-pi4, and the Pi 5 documents marked untested on hardware). Corrections found on the way: the Pi 4 model's shared part is 573 MiB (591 was the Pi 5 model's); config-pi4.txt now starts the packed file by default (mkimage writes kernel8.img for a card without it, such as the probe); build/pi4-card has all six boot files; stale comments fixed. Full emulator suites pass on the final sources (make test, test-engine, test-experts, hub keyboard, card load).
@@ -305,4 +305,5 @@ Short notes on what was done and found, newest last. Facts that later work depen
   takes `--kernel-packed` for a terminal card; `--kernel` alone is for the probe, which is not
   packed, and puts its file name into `config.txt`. The Pi 5 device-test loses its separate
   "packed" and "gzip" tests: the packed file is what test 2 runs.
-- 2026-11-29: the working name is gone from the repository: card images are kilomind-pi4.img, kilomind-pi5.img and kilomind-pi5-probe.img, the boot partition's label is KILOMIND, the probe calls itself 'kilomind probe'. The model file's magic numbers (P5L3, P5LT) stay: changing them would make the model on existing cards unreadable.
+- 2026-11-29: the working name is gone from the repository: card images are kilomind-pi4-card.img, kilomind-pi5-card.img and kilomind-pi5-probe-card.img, the boot partition's label is KILOMIND, the probe calls itself 'kilomind probe'. The model file's magic numbers (P5L3, P5LT) stay: changing them would make the model on existing cards unreadable.
+- 2026-11-29: names follow one convention. Program builds: kilomind-pi4(.img, -packed.img), kilomind-pi5, kilomind-virt* (were term-*). Card images: kilomind-pi4-card.img, kilomind-pi5-card.img, kilomind-pi4-probe-card.img, kilomind-pi5-probe-card.img. Main source src/kilomind.S (was term.S), test driver test/run_kilomind.py. MIT licence added (LICENSE). All three test suites pass under the new names; sizes unchanged.

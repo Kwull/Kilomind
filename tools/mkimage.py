@@ -9,9 +9,9 @@ Layout (512-byte blocks):
                      Later the model file goes here.
 
 Usage:
-  mkimage.py --out build/kilomind-pi5-probe.img --kernel build/probe.img \
+  mkimage.py --out build/kilomind-pi5-probe-card.img --kernel build/probe.img \
              [--kernel-gz build/probe-gz.img] [--test-mib 8] [--pad-mib 4096]
-  mkimage.py --update build/kilomind-pi5.img --kernel-packed build/term-pi5-packed.img
+  mkimage.py --update build/kilomind-pi5-card.img --kernel-packed build/kilomind-pi5-packed.img
 
 --update is for a file that already holds a model at block 0x90000 (written
 there by tools/convert.py --offset 0x12000000): only the partition table and

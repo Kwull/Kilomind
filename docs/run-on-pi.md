@@ -2,7 +2,7 @@
 
 **Untested on hardware.** The owner has no Raspberry Pi 5. This version is built from the same sources as the Pi 4 release and has only run in the emulator. Nothing here is confirmed on a real board: the addresses, the firmware calls, the SD controller, USB through the RP1 chip, the fan pin and every speed are taken from documentation and other projects. The release is the Pi 4 version: `run-on-pi4.md`.
 
-`build/kilomind-pi5.img` (9.83 GiB) is the SD card image with the program and the full Qwen3-30B-A3B-Instruct-2507 model (all 128 experts per layer, 9.55 GiB). It needs the 16 GB board.
+`build/kilomind-pi5-card.img` (9.83 GiB) is the SD card image with the program and the full Qwen3-30B-A3B-Instruct-2507 model (all 128 experts per layer, 9.55 GiB). It needs the 16 GB board.
 
 On a first try, run the probe image before this one (`probe.md`). The probe checks what this image takes for granted: that the SD card can be read after the firmware hands over, that RP1 (USB, fan) is reachable, and how the firmware has set up the address window that the USB driver relies on. `device-test.md` has the order of the tests.
 
@@ -16,7 +16,7 @@ On a first try, run the probe image before this one (`probe.md`). The probe chec
 
 ## Steps
 
-1. Flash `kilomind-pi5.img` with Raspberry Pi Imager ("Use custom", no OS customisation) or with `dd`.
+1. Flash `kilomind-pi5-card.img` with Raspberry Pi Imager ("Use custom", no OS customisation) or with `dd`.
 2. Insert the card, connect monitor and keyboard, power on.
 
 ## What should happen

@@ -24,7 +24,7 @@ To stop it, unplug the power.
 
 ## Steps
 
-1. Flash `kilomind-pi5-probe.img.xz` to the SD card with Raspberry Pi Imager: choose "Use custom" as the operating system and select the file. Answer "No" when it asks about OS customisation.
+1. Flash `kilomind-pi5-probe-card.img.xz` to the SD card with Raspberry Pi Imager: choose "Use custom" as the operating system and select the file. Answer "No" when it asks about OS customisation.
 2. Put the card in the Pi, connect monitor and keyboard, power on.
 3. Watch the fan during the first minute. The last line on screen says what the program does with the fan pin:
    - seconds 0-15: `fan pin untouched`
