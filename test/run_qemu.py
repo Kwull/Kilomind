@@ -85,7 +85,7 @@ def main():
 
     t = run(os.path.join(B, "probe-qemu.img"), sd, 40, os.path.join(B, "screen-plain"))
     good &= check("plain build", t, [
-        "pi5llm probe 1 (emulator)  EL2",
+        "kilomind probe 1 (emulator)  EL2",
         "RAM 2 GB",
         "screen 584x432 inside the margins  2 bytes/pixel",
         "text 73x27",

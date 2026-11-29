@@ -9,9 +9,9 @@ Layout (512-byte blocks):
                      Later the model file goes here.
 
 Usage:
-  mkimage.py --out build/pi5llm-probe.img --kernel build/probe.img \
+  mkimage.py --out build/kilomind-pi5-probe.img --kernel build/probe.img \
              [--kernel-gz build/probe-gz.img] [--test-mib 8] [--pad-mib 4096]
-  mkimage.py --update build/pi5llm.img --kernel-packed build/term-pi5-packed.img
+  mkimage.py --update build/kilomind-pi5.img --kernel-packed build/term-pi5-packed.img
 
 --update is for a file that already holds a model at block 0x90000 (written
 there by tools/convert.py --offset 0x12000000): only the partition table and
@@ -60,7 +60,7 @@ def find(name, extra=()):
     sys.exit(f"tool not found: {name} (run tools/get-tools.sh)")
 
 
-def make_fat(files, label="PI5LLM"):
+def make_fat(files, label="KILOMIND"):
     """Return the bytes of a FAT32 volume holding files = [(path on card, local path)]."""
     env = tool_env()
     with tempfile.TemporaryDirectory() as tmp:

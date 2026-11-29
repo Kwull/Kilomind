@@ -880,9 +880,9 @@ s_variant:
 .endif
 .endif
 s_wrong_el: .asciz "\r\nE01: not started at EL2, cannot continue\r\n"
-s_hello:    .asciz "\n\npi5llm probe starting\n"
+s_hello:    .asciz "\n\nkilomind probe starting\n"
 s_early:    .asciz "firmware answer %d, framebuffer at %X (%d bytes/pixel), turning the MMU on\n"
-s_sys1:     .asciz "pi5llm probe 1 (%s)  EL%d  dtb %X  cpu id %x\n"
+s_sys1:     .asciz "kilomind probe 1 (%s)  EL%d  dtb %X  cpu id %x\n"
 s_sys2:     .asciz "firmware %x  board %x  RAM %d GB  timer %d Hz  mailbox %d\n"
 s_sys3:     .asciz "clocks: cpu %d (min %d, max %d)  uart %d  sd %d Hz\n"
 s_sys4:     .asciz "temperature %t C (firmware limit %t C)\n"

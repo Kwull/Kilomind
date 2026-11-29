@@ -171,11 +171,11 @@ $(B)/probe-qemu-tests.img: $(B)/probe-qemu-tests.bin
 test: $(B)/probe-qemu.img $(B)/probe-qemu-tests.img $(B)/sdtest.img
 	python3 test/run_qemu.py
 
-# SD card image for the Pi 5: flash build/pi5llm-probe.img.xz with Raspberry Pi Imager
-image: $(B)/pi5llm-probe.img.xz
-$(B)/pi5llm-probe.img: $(B)/probe.img $(B)/probe-gz.img tools/mkimage.py boot/config.txt
+# SD card image for the Pi 5: flash build/kilomind-pi5-probe.img.xz with Raspberry Pi Imager
+image: $(B)/kilomind-pi5-probe.img.xz
+$(B)/kilomind-pi5-probe.img: $(B)/probe.img $(B)/probe-gz.img tools/mkimage.py boot/config.txt
 	python3 tools/mkimage.py --out $@ --kernel $(B)/probe.img --kernel-gz $(B)/probe-gz.img --test-mib 16
-$(B)/pi5llm-probe.img.xz: $(B)/pi5llm-probe.img
+$(B)/kilomind-pi5-probe.img.xz: $(B)/kilomind-pi5-probe.img
 	xz -T0 -6 -k -f $<
 
 # Tests of the engine, the tokenizer and the terminal with the small models (QEMU virt).

@@ -23,7 +23,7 @@ Untested on any hardware: everything specific to the Pi 5 (addresses, RP1, PSCI 
 | Program file, packed | 9,972 bytes (`kernel_pk.img`): 1,016 unpacker + 8,956 packed data | 10,607 bytes |
 | Program once unpacked in memory | 20,960 bytes | 21,572 bytes |
 | Model on the card | 80 of 128 experts per layer: 573 MiB shared part, 3,840 experts, 5.6 GiB of experts | all 128: 9.55 GiB, 590 MiB shared part, 6,144 experts of 1.49 MiB |
-| Card image | `build/kilomind-pi4.img`, 6.8 GiB | `build/pi5llm-30b.img`, 9.83 GiB |
+| Card image | `build/kilomind-pi4.img`, 6.8 GiB | `build/kilomind-pi5.img`, 9.83 GiB |
 | Context | 2,048 tokens | 2,048 tokens |
 | Card read speed | 43 MB/s, measured (DDR50, 1.8 V) | not measured |
 | Shared part loaded, prompt appears | 13.0 s, measured | about 7 s at 90 MB/s, estimated |
@@ -104,7 +104,7 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | `tools/` | Converter, reference, statistics, packer, image builder |
 | `test/` | Emulator tests. `make test`, `make test-engine`, `make test-experts` |
 | `build/kilomind-pi4.img`, `build/pi4-card/` | The release image; its two program files, `config.txt` and the device tree file |
-| `build/pi5llm-30b.img` | The Pi 5 image |
+| `build/kilomind-pi5.img` | The Pi 5 image |
 | `models/` | GGUF files, usage statistics, text samples. Not for version control (10 GB) |
 | `docs/run-on-pi4.md` | How to run the release |
 | `docs/requirements.md`, `architecture.md`, `decisions.md` | What it must do, how it is built, why |

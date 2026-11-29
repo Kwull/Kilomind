@@ -24,7 +24,7 @@ To stop it, unplug the power.
 
 ## Steps
 
-1. Flash `pi5llm-probe.img.xz` to the SD card with Raspberry Pi Imager: choose "Use custom" as the operating system and select the file. Answer "No" when it asks about OS customisation.
+1. Flash `kilomind-pi5-probe.img.xz` to the SD card with Raspberry Pi Imager: choose "Use custom" as the operating system and select the file. Answer "No" when it asks about OS customisation.
 2. Put the card in the Pi, connect monitor and keyboard, power on.
 3. Watch the fan during the first minute. The last line on screen says what the program does with the fan pin:
    - seconds 0-15: `fan pin untouched`
@@ -44,7 +44,7 @@ To stop it, unplug the power.
 
 This checks whether the firmware unpacks a compressed program, which makes the file on the card almost half the size.
 
-1. Put the card in a PC. Open `config.txt` on the drive named `PI5LLM`.
+1. Put the card in a PC. Open `config.txt` on the drive named `KILOMIND`.
 2. Put a `#` in front of `kernel=kernel_2712.img` and remove the `#` in front of `kernel=kernel_gz.img`. Save.
 3. Boot the Pi again. The first line should now say `(gzip image)`.
 
@@ -54,7 +54,7 @@ Send back whether it booted.
 
 | Line starts with | Meaning |
 |---|---|
-| `pi5llm probe 1 (plain image) EL2` (the probe still prints the project's first name) | Which program file booted, the CPU level it started at, where the device tree is, the CPU type (a Pi 5 shows `414fd0b1`) |
+| `kilomind probe 1 (plain image) EL2` (the probe still prints the project's first name) | Which program file booted, the CPU level it started at, where the device tree is, the CPU type (a Pi 5 shows `414fd0b1`) |
 | `firmware ... board ... RAM` | Firmware version, board revision, RAM size, timer rate (54,000,000 on a Pi 5), result of the first firmware request (0 = ok) |
 | `clocks:` | CPU clock now, its lowest and highest value, UART and SD controller clocks |
 | `temperature` | Chip temperature and the firmware's limit |
@@ -79,6 +79,6 @@ Send back whether it booted.
 - Check that the cable is in HDMI0, the port next to the power connector.
 - Look at the green LED. A repeating blink pattern is a firmware error code, which means the firmware did not start the program at all.
 - If the monitor shows the Raspberry Pi diagnostics screen with text, take a photo of it.
-- With a Debug Probe attached, the UART output shows how far the program got. Its first line is `pi5llm probe starting`.
+- With a Debug Probe attached, the UART output shows how far the program got. Its first line is `kilomind probe starting`.
 
 Send whatever you see. The next build is made from that.

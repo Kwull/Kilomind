@@ -193,7 +193,7 @@ Built by `tools/mkimage.py`. Blocks are 512 bytes.
 | Block | Content |
 |---|---|
 | 0 | Partition table (MBR) |
-| 8192 | Partition 1: FAT32, 256 MiB, label `PI5LLM`. Pi 4 (`--board pi4`): `config.txt` (from `boot/config-pi4.txt`), `start4.elf`, `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, `kernel_pk.img` (the packed program). Pi 5: `config.txt`, the device tree files, `kernel_pk.img`. A probe card has the probe under the board's default name (`kernel8.img` or `kernel_2712.img`) in place of `kernel_pk.img` |
+| 8192 | Partition 1: FAT32, 256 MiB, label `KILOMIND`. Pi 4 (`--board pi4`): `config.txt` (from `boot/config-pi4.txt`), `start4.elf`, `fixup4.dat`, `bcm2711-rpi-4-b.dtb`, `kernel_pk.img` (the packed program). Pi 5: `config.txt`, the device tree files, `kernel_pk.img`. A probe card has the probe under the board's default name (`kernel8.img` or `kernel_2712.img`) in place of `kernel_pk.img` |
 | 0x90000 | Raw data at a fixed position. In the terminal images: the model file. In the probe images: a read-test area (header block, then pattern blocks from 0x90008 with a CRC-32) |
 
 The firmware cannot load the model itself: a FAT32 file is limited to 4 GB, and the firmware loads files into low memory. So the firmware loads only the program, and the program reads the model from the raw partition.

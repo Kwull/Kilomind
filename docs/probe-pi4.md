@@ -20,7 +20,7 @@ The photo, and the card's brand and model.
 
 | Line starts with | Decides |
 |---|---|
-| `pi5llm probe 1 (Pi 4) EL2 ... cpu id 410fd083` (the probe still prints the project's first name) | The program started at the right CPU level on the real firmware |
+| `kilomind probe 1 (Pi 4) EL2 ... cpu id 410fd083` (the probe still prints the project's first name) | The program started at the right CPU level on the real firmware |
 | `firmware ... board ... RAM 8 GB` | The firmware calls work; RAM size is read correctly |
 | `clocks: cpu ...`, `cpu speed measured` | Top clock (1,500 or 1,800 MHz) |
 | `screen 1600x720 ...` | The size and depth the firmware gives on the panel |

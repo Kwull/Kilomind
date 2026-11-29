@@ -35,7 +35,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
   as keyboard (`test/run_term.py`). Qwen3 0.6B: question answered correctly, 1.8 tokens/s emulated.
 - The Python reference on the full 30B file: "The capital of France is Paris." (about 25 s per token).
 - Full 30B converted in 3 min 14 s, written inside the SD image file at block 0x90000
-  (`build/pi5llm-30b.img`, model part 10,471 MiB; the float32 embedding table is 758 MiB of that).
+  (`build/kilomind-pi5.img`, model part 10,471 MiB; the float32 embedding table is 758 MiB of that).
 - The full 30B runs in the terminal in the emulator and gives the same answer: 7 tokens at
   0.3 tokens/s emulated. For this run the image file is the emulated machine's RAM (private mapping,
   `-object memory-backend-file,...,share=off,reserve=off`), so the model needs no copy and the host
@@ -294,7 +294,7 @@ Short notes on what was done and found, newest last. Facts that later work depen
 - 8 x 8 font tried as a build option (FONT8=1 high dots, FONT8=2 square dots; font8.inc from the public-domain font8x8). Real packed sizes for the Pi 4: 9,917 and 9,913 against 9,972, so only 55 to 59 bytes saved, not the 250 to 300 I had estimated: the 8 x 16 glyphs pack to about a third, the 8 x 8 ones barely pack. Pictures in docs/screenshots/font-*.png. Not adopted.
 - Owner 2026-11-29: the 9,972-byte packed Pi 4 program is the release. The Pi 5 version is taken off
   hold: built from the same sources (`term-pi5.img` 21,572 bytes plain, `term-pi5-packed.img` 10,607
-  packed), written into `build/pi5llm-30b.img` (full 128-expert model) and `build/pi5-card/`. It has
+  packed), written into `build/kilomind-pi5.img` (full 128-expert model) and `build/pi5-card/`. It has
   everything the Pi 4 release has on screen and in the chat, and keeps the card fallbacks, checksums,
   debug UART and start-up checks, because it has never run on a real Pi 5 and the owner has none.
 - 2026-11-29: docs brought to the current state (README, summary, requirements, architecture, optimisation, roadmap, run-on-pi4, and the Pi 5 documents marked untested on hardware). Corrections found on the way: the Pi 4 model's shared part is 573 MiB (591 was the Pi 5 model's); config-pi4.txt now starts the packed file by default (mkimage writes kernel8.img for a card without it, such as the probe); build/pi4-card has all six boot files; stale comments fixed. Full emulator suites pass on the final sources (make test, test-engine, test-experts, hub keyboard, card load).
@@ -305,3 +305,4 @@ Short notes on what was done and found, newest last. Facts that later work depen
   takes `--kernel-packed` for a terminal card; `--kernel` alone is for the probe, which is not
   packed, and puts its file name into `config.txt`. The Pi 5 device-test loses its separate
   "packed" and "gzip" tests: the packed file is what test 2 runs.
+- 2026-11-29: the working name is gone from the repository: card images are kilomind-pi4.img, kilomind-pi5.img and kilomind-pi5-probe.img, the boot partition's label is KILOMIND, the probe calls itself 'kilomind probe'. The model file's magic numbers (P5L3, P5LT) stay: changing them would make the model on existing cards unreadable.

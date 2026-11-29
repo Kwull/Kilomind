@@ -1,6 +1,6 @@
-# 10KILOMIND (project folder: pi5-llm-terminal)
+# 10KILOMIND
 
-10KILOMIND is a chat terminal for a local language model that runs on a Raspberry Pi with no operating system. The program is written in AArch64 assembly and its file on the SD card is 9,972 bytes. It runs Qwen3-30B-A3B-Instruct-2507 from the same card: flash one image, power on, type. Earlier names of the program were pi5llm and KILOMIND; some file names still carry them.
+10KILOMIND is a chat terminal for a local language model that runs on a Raspberry Pi with no operating system. The program is written in AArch64 assembly and its file on the SD card is 9,972 bytes. It runs Qwen3-30B-A3B-Instruct-2507 from the same card: flash one image, power on, type.
 
 ## Status (2026-11-29)
 
@@ -21,7 +21,7 @@ The speed is set by memory: the board gives the same 2.7 tokens per second at 1,
 
 The packed file has run on the board at 10,430 bytes. The present 9,972-byte build adds Esc for a new chat, forgetting of old turns when the context is full, the new name and prefetch hints, and has fewer start-up checks. It passes the emulator tests and is not yet confirmed on the board.
 
-**A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/term-pi5.img`) and 10,607 bytes packed (`build/term-pi5-packed.img`). Its card image `build/pi5llm-30b.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
+**A Raspberry Pi 5 version is built from the same sources and is untested on hardware.** The owner has no Pi 5, so this version has only run in the emulator (QEMU `virt`, Cortex-A76, 4 cores). It is 21,572 bytes plain (`build/term-pi5.img`) and 10,607 bytes packed (`build/term-pi5-packed.img`). Its card image `build/kilomind-pi5.img` holds the full model with all 128 experts per layer (9.55 GiB of model, for the 16 GB board). It keeps what the Pi 4 release dropped: the fallbacks in the card start, PIO reads, checksums, the debug UART, the exception report and the start-up checks.
 
 Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for the release.
 
@@ -29,8 +29,8 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 |---|---|---|
 | `build/kilomind-pi4.img` (6.8 GiB) | 10KILOMIND for the Pi 4 with the 80-expert model | Runs on the owner's board |
 | `build/pi4-probe.img.xz` (1.2 MB) | Hardware probe for the Pi 4 | Has run on the owner's board; its work is done |
-| `build/pi5llm-30b.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model | Emulator only |
-| `build/pi5llm-probe.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
+| `build/kilomind-pi5.img` (9.83 GiB) | 10KILOMIND for the Pi 5 with the full model | Emulator only |
+| `build/kilomind-pi5-probe.img.xz` (100 KB) | Hardware probe for the Pi 5 | Emulator only |
 
 ## Ready-made files
 

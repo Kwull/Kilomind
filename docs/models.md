@@ -38,9 +38,9 @@ SD card image for the Pi 5 with the full 30B model (about 12 minutes, 7 of them 
 
 ```
 .venv/bin/python tools/convert.py models/Qwen3-30B-A3B-Instruct-2507-Q3_K_S-2.70bpw.gguf \
-    build/pi5llm-30b.img --ctx 2048 --offset 0x12000000 --stats models/expert-stats-30b.json
+    build/kilomind-pi5.img --ctx 2048 --offset 0x12000000 --stats models/expert-stats-30b.json
 make build/term-pi5.img
-python3 tools/mkimage.py --update build/pi5llm-30b.img --kernel-packed build/term-pi5-packed.img
+python3 tools/mkimage.py --update build/kilomind-pi5.img --kernel-packed build/term-pi5-packed.img
 ```
 
 `--offset 0x12000000` puts the model at block 0x90000 of the image. `mkimage.py --update` then writes the partition table and the boot partition around it. The result is flashed to a 16 GB or larger card. `--kernel-packed build/term-pi5-packed.img` adds the packed program as `kernel_pk.img`.
@@ -51,9 +51,9 @@ The same image in the emulator (the image file serves as the emulated RAM, nothi
 
 ```
 make build/term-virt-big.img
-.venv/bin/python test/run_term.py build/pi5llm-30b.img --ramfile 12 --kernel build/term-virt-big.img \
+.venv/bin/python test/run_term.py build/kilomind-pi5.img --ramfile 12 --kernel build/term-virt-big.img \
     --ask "What is the capital of France?" --shots demo
-truncate -s <original size> build/pi5llm-30b.img      # run_term.py grows the file to 12 GiB for the run
+truncate -s <original size> build/kilomind-pi5.img      # run_term.py grows the file to 12 GiB for the run
 ```
 
 Reference answer from the GGUF file itself (about 25 s per token for the 30B):
