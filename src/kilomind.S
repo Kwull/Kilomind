@@ -60,7 +60,11 @@ main:
     adr     x21, _start
     adr     x22, _file_end
     sub     x22, x22, x21
-1:  str     w22, [x28, #V_SELFN]
+1:
+.ifdef DEMO_BYTES
+    LDI     w22, DEMO_BYTES             // demo build: show the size of the release program
+.endif
+    str     w22, [x28, #V_SELFN]
     bl      plat_init
     bl      pgt_build
     bl      mmu_on

@@ -311,3 +311,20 @@ Short notes on what was done and found, newest last. Facts that later work depen
 - Owner's report 2026-11-29: the build with the prefetch hints runs on the board at the same 2.7 t/s. The hints do not help on the Cortex-A72 for this workload. This is also the first report that the 9,972-byte build runs on the board.
 - 2026-11-29: docs/research tidied: a README with an index of the files and the measured outcome of each of the nine proposals; a dated note at the top of the report. The report and the four source notes are otherwise unchanged.
 - 2026-11-29: the four source notes under docs/research/notes are removed on the owner's decision; the report and the new README stay.
+- 2026-11-29: the owner's keyboard controller (Teensy) is broken; the Pi 4 works. Demo build for
+  photos and video (`kilomind-pi4-demo`, flags `DEMO_KEYS` and `DEMO_BYTES=9972`): the program types
+  a script by itself (`demo_getkey`): one question right after the start (slow, experts from the
+  card), a wait until every expert is in RAM, then a loop of Esc, four questions, Esc, a code
+  question, with 16 s pauses. The bottom line shows 9972, the release program's size; the demo file
+  is 10,314 bytes packed. No rate is shown after the first token alone in this build. Files in
+  `release/pi4-demo/`, guide in `docs/demo.md`. Emulator: the script runs through (small model from
+  the emulated card, Esc and trimming included). Not yet run on the board. The release program is
+  unchanged at 9,972 bytes.
+- 2026-11-29: emulator screenshots refreshed (docs/screenshots: chat, mid-answer, loading), all with the small Qwen3-0.6B test model. A run of the real 30B card image as emulated RAM did not finish one answer in 100 minutes on this machine (4.6 GB of memory free for an 8 GB guest), so there is no emulator picture of the 30B model in the current look; that picture has to come from the real machine.
+- 2026-11-29: the first demo file did not start on the board (the firmware's coloured square stayed).
+  Cause: in the Makefile the demo target stood above the line that set `PI4FLAGS`, so the flags were
+  empty and the "Pi 4 demo" was a Pi 5 build, which halts on a Pi 4 before it draws. `PI4FLAGS` is
+  now set at the top of the Makefile. The demo is 10,314 bytes packed. Checked this time in QEMU's
+  Pi 4 model with the packed twin (`kilomind-pi4emu-demo`): it unpacks, shows `9972 bytes` and
+  `Raspberry Pi 4`, loads the model and types its first question by itself. Lesson: a build for the
+  board gets one run in the Pi 4 emulator before it is handed over.

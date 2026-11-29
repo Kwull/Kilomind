@@ -15,6 +15,10 @@ This is the release. It runs on the owner's board.
 | `start4.elf`, `fixup4.dat` | | The Pi's own firmware (Broadcom, see `LICENCE.broadcom`). The Pi 4 cannot start any program without it |
 | `bcm2711-rpi-4-b.dtb` | | Device tree. The program never reads it, but the firmware does not start the program without it |
 
+## pi4-demo: the release without a keyboard
+
+For photos and video on the owner's machine: the program types a script of questions by itself. Two files to copy onto a card that already has the release: `kernel_demo.img` (10,314 bytes) and a `config.txt` that names it. `docs/demo.md` has the script with its times.
+
 ## pi5: Raspberry Pi 5
 
 Built from the same sources. It has only run in the emulator, never on a real Pi 5.

@@ -17,8 +17,7 @@ getc:
 .endif
 1:
 .ifdef DEMO_KEYS
-    ldr     w0, [x28, #V_XKBD]          // no keyboard found: the program types its demo questions
-    cbz     w0, demo_getkey
+    b       demo_getkey                 // demo build: the program types its own questions
 .endif
 .ifdef SERKBD
     mov     w0, #-1
@@ -28,9 +27,14 @@ getc:
 .endif
 
 .ifdef DEMO_KEYS
-// demo_getkey: the next character of the demo text, one about every 90 ms, but
-// only while a line is being read (so that it does not stop an answer).
-// Returns w0 = character or -1.
+// demo_getkey: the demo build has no keyboard. It types a script by itself, at
+// the speed of a person, and only while a line is being read (so that it does
+// not stop an answer). Codes in the script:
+//   1    wait here until every expert is in RAM (the map has no dark cells)
+//   2    wait 16 seconds (time to look at the answer, or to take a photo)
+//   3    wait 4 seconds
+//   27   Esc: new chat        13   Enter
+// At the end it starts again at demo_loop_at. Returns w0 = character or -1.
 demo_getkey:
     ldr     w0, [x28, #V_RDL]
     cbz     w0, 9f
@@ -39,23 +43,65 @@ demo_getkey:
     cmp     x0, x1
     b.lo    9f
     ldr     x2, [x28, #V_FRQ]
-    add     x1, x0, x2, lsr #4
-    add     x1, x1, x2, lsr #5
-    str     x1, [x28, #V_DEMOT]
     ldr     w3, [x28, #V_DEMOI]
     adr     x4, s_demo
-    ldrb    w0, [x4, x3]
+    ldrb    w5, [x4, x3]
+    cbnz    w5, 1f
+    mov     w3, #(demo_loop_at - s_demo) // the end: again from the loop point
+    b       8f
+1:  cmp     w5, #1
+    b.ne    2f
+.ifndef PRELOADED
+    ldr     w6, [x28, #V_ELOADED]
+    ldr     w7, [x28, #V_ETOTAL]
+    cmp     w6, w7
+    b.lo    9f                          // not yet: stay on this code
+.endif
+    b       7f
+2:  cmp     w5, #2
+    b.ne    3f
+    add     x1, x0, x2, lsl #4          // 16 s
+    b       6f
+3:  cmp     w5, #3
+    b.ne    4f
+    add     x1, x0, x2, lsl #2          // 4 s
+6:  str     x1, [x28, #V_DEMOT]
+    b       7f
+4:  add     x1, x0, x2, lsr #4          // a character; the next one 60 to 110 ms later,
+    and     x6, x0, #3                  // unevenly, as fingers type
+    lsr     x7, x2, #6
+    madd    x1, x6, x7, x1
+    str     x1, [x28, #V_DEMOT]
     add     w3, w3, #1
-    cmp     w0, #0
-    csel    w3, wzr, w3, eq             // at the end: start again
     str     w3, [x28, #V_DEMOI]
-    b.eq    9f
+    mov     w0, w5
     ret
+7:  add     w3, w3, #1
+8:  str     w3, [x28, #V_DEMOI]
 9:  mov     w0, #-1
     ret
-s_demo: .ascii  "What is the capital of France?\r"
-        .ascii  "Write a haiku about a computer the size of ten kilobytes.\r"
-        .asciz  "Explain in two sentences why the sky is blue.\r"
+
+// The script. First one question right after the start, while the experts still
+// come from the card (slow, orange cells). Then it waits for the full map and
+// plays the loop: new chat, the same question again (fast), three more, new
+// chat, a piece of code.
+s_demo:
+    .byte   3
+    .ascii  "tell me a joke\r"
+    .byte   1
+demo_loop_at:
+    .byte   2, 27, 3
+    .ascii  "tell me a joke\r"
+    .byte   2
+    .ascii  "Write a haiku about a computer that is only 10 kilobytes.\r"
+    .byte   2
+    .ascii  "You run on a Toshiba T1200 from 1987 with no operating system. How does it feel?\r"
+    .byte   2
+    .ascii  "Explain in two sentences why the sky is blue.\r"
+    .byte   2, 27, 3
+    .ascii  "Write a Python function that checks if a number is prime.\r"
+    .byte   2, 2
+    .byte   0
     .balign 4
 .endif
 
@@ -459,7 +505,12 @@ chat:
     mov     w0, #127
     bl      cursor
     add     w21, w21, #1
+.ifdef DEMO_KEYS
+    cmp     w21, #2                     // demo: no rate from one token alone, it reads far too high
+    b.lo    42f
+.endif
     bl      6f                          // live tokens per second in the header
+42:
     mov     w0, w23
     bl      eng_forward
     ldr     x9, [x28, #V_MODEL]

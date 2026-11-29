@@ -34,7 +34,7 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 
 ## Ready-made files
 
-`release/pi4/` and `release/pi5/` hold the program and the boot files for each board (see `release/README.md`). The models are not in the repository.
+`release/pi4/` and `release/pi5/` hold the program and the boot files for each board (see `release/README.md`). The models are not in the repository. `release/pi4-demo/` is the Pi 4 release without a keyboard: it types a script of questions by itself, for photos and video (`docs/demo.md`).
 
 ## Documents
 

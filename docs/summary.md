@@ -110,6 +110,6 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | `docs/requirements.md`, `architecture.md`, `decisions.md` | What it must do, how it is built, why |
 | `docs/optimisation.md` | Everything done and not done for size, start-up and speed, with numbers |
 | `docs/hardware-notes.md` | What the board measured |
-| `docs/screenshots/` | Two emulator screenshots of the current look: `10kilomind.png` (Pi 4 build while a question is typed) and `chat-emulator.png` (a short chat) |
+| `docs/screenshots/` | Emulator screenshots of the current look, all with the small test model Qwen3-0.6B: `chat-emulator.png` (three questions), `mid-answer-emulator.png`, `loading-emulator.png` (the load percentage), `10kilomind.png` (the Pi 4 build while a question is typed) |
 
 Build from nothing: `tools/get-tools.sh`, a Python venv with NumPy, `make build/kilomind-pi4-packed.img`, then the commands in `models.md`.

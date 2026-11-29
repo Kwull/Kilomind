@@ -1,3 +1,5 @@
+44fc8292463cd229fce9eb4784a20a03ff5eca93444ba80ad0e594625b7b53bc  ./pi4-demo/config.txt
+905c678fec8298aff9f42cc8a96488cd4ee356cd68172e0f5f69dd61c297b91b  ./pi4-demo/kernel_demo.img
 c7283ff51f863d93a275c66e3b4cb08021a5dd4d8c1e7acc47d872fbe52d3d6b  ./pi4/LICENCE.broadcom
 78327a03eb80f4ce8869768541a116c17894f37e52475332892ac6eee1644437  ./pi4/bcm2711-rpi-4-b.dtb
 2935edd88efeb032b7c6ec77dbf93bb36cf4bdb161b2241d3cebe3a5d8aff134  ./pi4/config.txt

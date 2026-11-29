@@ -9,6 +9,9 @@ NM      := $(T)/usr/bin/aarch64-linux-gnu-nm
 
 SRC := $(wildcard src/*.S src/*.inc)
 B   := build
+# Assembler flags of the Raspberry Pi 4 builds. Set here, at the top, because the build rules below
+# use them at the moment they are read.
+PI4FLAGS := --defsym PI4=1 --defsym NODOT=1 --defsym NOUART=1
 
 all: $(B)/probe.img $(B)/probe-gz.img $(B)/probe-qemu.img
 
@@ -111,9 +114,20 @@ $(eval $(call TERM,kilomind-virt,--defsym VIRT=1 --defsym PRELOADED=1))
 # emulator run where the SD image file is the emulated RAM: the model then sits
 # at RAM start + its position in the image (0x12000000)
 $(eval $(call TERM,kilomind-virt-big,--defsym VIRT=1 --defsym PRELOADED=1 --defsym MODEL_BASE=0x52000000 --defsym VIRT_RAM_GB=12))
+# Demo for photos and video on the owner's machine (docs/demo.md): no keyboard needed, the program
+# types a script by itself; the bottom line shows the size of the release program.
+$(eval $(call TERM,kilomind-pi4-demo,$(PI4FLAGS) --defsym DEMO_KEYS=1 --defsym DEMO_BYTES=9972))
+$(eval $(call PACKED,kilomind-pi4-demo))
+# the demo for QEMU's Pi 4 model (its SD controller, forced screen size)
+$(eval $(call TERM,kilomind-pi4emu-demo,$(PI4FLAGS) --defsym PI4EMU=1 --defsym FORCE_W=1600 --defsym FORCE_H=720 --defsym DEMO_KEYS=1 --defsym DEMO_BYTES=9972))
+$(eval $(call PACKED,kilomind-pi4emu-demo))
+# the demo in the emulator: model from the emulated card, panel size, serial port kept
+$(eval $(call TERM,kilomind-virt-sd-demo,--defsym VIRT=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720 --defsym DEMO_KEYS=1 --defsym DEMO_BYTES=9972))
 # keyboard on the serial line (GPIO15) in place of USB: no USB, PCIe or hub code
 $(eval $(call TERM,kilomind-pi4-ser,--defsym PI4=1 --defsym NODOT=1 --defsym SERKBD=1))
 $(eval $(call PACKED,kilomind-pi4-ser))
+# the Pi 4 card image as emulated RAM (8 GiB), at the size of the owner's panel: for screenshots with the real model
+$(eval $(call TERM,kilomind-virt-big-panel,--defsym VIRT=1 --defsym PRELOADED=1 --defsym MODEL_BASE=0x52000000 --defsym VIRT_RAM_GB=8 --defsym SCREEN_W=1600 --defsym SCREEN_H=720))
 # the same with 6 experts per token instead of the model's 8
 $(eval $(call TERM,kilomind-virt-big6,--defsym VIRT=1 --defsym PRELOADED=1 --defsym MODEL_BASE=0x52000000 --defsym VIRT_RAM_GB=12 --defsym FORCE_EXPERTS=6))
 # emulator, with a mark on the serial port for every piece of the line fed while typing
@@ -132,7 +146,6 @@ $(eval $(call TERM,kilomind-virt-sd-nocrc,--defsym VIRT=1 --defsym NOCRC=1))
 # Raspberry Pi 5
 $(eval $(call TERM,kilomind-pi5,))
 # Raspberry Pi 4 (Cortex-A72: no dot-product instructions; no debug UART). The release build.
-PI4FLAGS := --defsym PI4=1 --defsym NODOT=1 --defsym NOUART=1
 $(eval $(call TERM,kilomind-pi4,$(PI4FLAGS)))
 # A fixed size for the packed Pi 4 program can be asked for here (PADTO_kilomind-pi4 := 10000 and the
 # filler count tools/padto.py then names in PADFLAG_kilomind-pi4). Not used: smaller is better.
@@ -206,8 +219,10 @@ clean:
 
 # The files of both boot partitions, for the repository (release/README.md). The models are not included.
 FW := boot/firmware
-release: $(B)/kilomind-pi4-packed.img $(B)/kilomind-pi5-packed.img
-	@mkdir -p release/pi4 release/pi5/overlays
+release: $(B)/kilomind-pi4-packed.img $(B)/kilomind-pi5-packed.img $(B)/kilomind-pi4-demo-packed.img
+	@mkdir -p release/pi4 release/pi5/overlays release/pi4-demo
+	cp $(B)/kilomind-pi4-demo-packed.img release/pi4-demo/kernel_demo.img
+	sed 's/^kernel=kernel_pk.img/kernel=kernel_demo.img/' boot/config-pi4.txt > release/pi4-demo/config.txt
 	cp $(B)/kilomind-pi4-packed.img release/pi4/kernel_pk.img
 	cp boot/config-pi4.txt release/pi4/config.txt
 	cp $(FW)/start4.elf $(FW)/fixup4.dat $(FW)/bcm2711-rpi-4-b.dtb $(FW)/LICENCE.broadcom release/pi4/
