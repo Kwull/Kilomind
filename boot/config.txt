@@ -1,0 +1,25 @@
+# pi5llm - program that runs on the Raspberry Pi 5 without an operating system
+
+arm_64bit=1
+kernel=kernel_2712.img
+
+# Test 2: does the firmware unpack a gzip-compressed program?
+# Put a # in front of the "kernel=" line above and remove the # below.
+#kernel=kernel_gz.img
+# The same program packed with its own unpacker (smallest file; terminal image only):
+#kernel=kernel_pk.img
+
+kernel_address=0x80000
+
+# Not an operating system: skip the firmware's compatibility check
+os_check=0
+
+# Leave the PCIe link to the RP1 chip (USB ports, fan pin) as the firmware
+# set it up, so the program does not have to bring it up itself
+pciex4_reset=0
+
+# CPU at its top clock from the start
+force_turbo=1
+
+# Firmware messages on the debug UART (3-pin connector, 115200 baud)
+uart_2ndstage=1

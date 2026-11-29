@@ -1,0 +1,6 @@
+# build output and downloaded tools
+build/
+.tools/
+__pycache__/
+.venv/
+models/

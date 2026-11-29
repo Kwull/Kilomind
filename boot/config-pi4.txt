@@ -1,0 +1,28 @@
+# 10KILOMIND on the Raspberry Pi 4: program without an operating system
+
+arm_64bit=1
+# The program packed with its own unpacker: the release, 9,972 bytes
+kernel=kernel_pk.img
+# The same program not packed (for the probe card this is the only program file):
+#kernel=kernel8.img
+kernel_address=0x80000
+
+# The firmware files on this card
+start_file=start4.elf
+fixup_file=fixup4.dat
+
+# CPU at its top clock from the start. arm_boost raises that top from 1.5 to 1.8 GHz
+# on boards that allow it (Pi 4 revision 1.4 and later, Pi 400).
+force_turbo=1
+arm_boost=1
+
+# Screen. The Pi 4 firmware does not pick the 1600 x 720 mode of the Waveshare 10.4HP-CAPQLED
+# panel by itself; these three lines are the ones Waveshare gives for this panel.
+# For another monitor put a # in front of them.
+hdmi_group=2
+hdmi_mode=87
+hdmi_timings=1600 0 80 32 112 720 0 30 3 33 0 0 0 60 0 87000000 0
+
+disable_overscan=1
+hdmi_force_hotplug=1
+max_framebuffers=2
