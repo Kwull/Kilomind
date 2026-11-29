@@ -4,7 +4,7 @@ Written on 2026-11-28 to answer one question: which methods of 4k, 8k and 64k in
 
 ## Files
 
-`demoscene-size-tricks.md` is the report: what the published packers do, where this program's bytes sat, and nine ranked proposals with estimates. Its sources are linked in the text. The four files of source notes it was written from were removed from the repository on 2026-11-29; they are in the git history (last present in commit `6a21b2d`).
+`demoscene-size-tricks.md` is the report: what the published packers do, where this program's bytes sat, and nine ranked proposals with estimates. Its sources are linked in the text. The four files of source notes it was written from were removed from the repository on 2026-11-29; they are in the git history (last present in commit `8a949f9`).
 
 ## What came of the nine proposals
 
