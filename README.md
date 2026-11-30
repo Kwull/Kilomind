@@ -62,6 +62,7 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 | `docs/decisions.md` | Decision log with dates and reasons |
 | `docs/hardware-notes.md` | Addresses and hardware facts with their sources; the values measured on the Pi 4 |
 | `docs/roadmap.md` | State of each part, what is open, known limits |
+| `docs/inkling-2-mini.md` | Note on an experiment with a second model, Inkling 2 Mini, that was stopped |
 | `docs/model-format.md` | The model file the program reads |
 | `docs/models.md` | Which model files are used, what is in them, how images are built |
 | `docs/probe-pi4.md` | The probe on the Pi 4 |
