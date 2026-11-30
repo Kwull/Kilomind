@@ -1,6 +1,6 @@
 # Architecture
 
-Last change: 2026-11-29. The Raspberry Pi 4 build is the release and is described first in every section. Where the Pi 5 build differs, a line says so. The Pi 5 build has only run in the emulator.
+The Raspberry Pi 4 build is the release and is described first in every section. Where the Pi 5 build differs, a line says so. The Pi 5 build has only run in the emulator.
 
 ## Overview
 
@@ -147,7 +147,7 @@ The uncached view is for memory that something other than the CPU reads or write
 | `uncm.S` | The unpacker, 1,016 bytes. Not part of the program: it sits in front of the packed data in `kernel_pk.img` |
 | `probe.S`, `sdprobe.inc` | The probe and its SD test stage |
 
-Unpacked sizes by block, measured on the Pi 4 build of 2026-11-28 before the cuts: keyboard over USB with PCIe and hub about 4,400 bytes, SD about 2,200, weight kernels and `expf` 3,100, font 1,524. The plain file was about 23,500 bytes with the fast card modes and their fallbacks, 21,676 with the lean card start and no checksums, and is 20,960 now.
+Unpacked sizes by block, measured on the Pi 4 build before the cuts: keyboard over USB with PCIe and hub about 4,400 bytes, SD about 2,200, weight kernels and `expf` 3,100, font 1,524. The plain file was about 23,500 bytes with the fast card modes and their fallbacks, 21,676 with the lean card start and no checksums, and is 20,960 now.
 
 Conventions: x28 points at the variable block on every core and is never changed. x19-x27 are preserved by every routine, x0-x17 are not. Each routine's header comment lists inputs, outputs and what it changes.
 
@@ -326,7 +326,7 @@ Tests of the expert path (`make test-experts`, need the 30B GGUF file; they use 
 | `run_engine.py`, two layers, short input | exact agreement with the reference |
 | `run_kilomind.py` | the terminal runs the model with the stored start state |
 
-Run by hand, not part of a make target: the engine built with `NODOT` on an emulated Cortex-A72 (`engtest-a72`), typing-ahead with a trace build (`kilomind-virt-trace`), loading from the emulated SD card with and without checksums (`kilomind-virt-sd`, `kilomind-virt-sd-nocrc`), the keyboard behind an emulated hub, the 1600 x 720 layout (`kilomind-virt-panel`), a chat past the context limit and Esc, the Pi 4 start-up code in QEMU's Pi 4 model (`kilomind-pi4emu`, `kilomind-pi4emu-lean`), and the 30B image itself (`kilomind-virt-big`, option `--ramfile`). `worklog.md` has the results.
+Run by hand, not part of a make target: the engine built with `NODOT` on an emulated Cortex-A72 (`engtest-a72`), typing-ahead with a trace build (`kilomind-virt-trace`), loading from the emulated SD card with and without checksums (`kilomind-virt-sd`, `kilomind-virt-sd-nocrc`), the keyboard behind an emulated hub, the 1600 x 720 layout (`kilomind-virt-panel`), a chat past the context limit and Esc, the Pi 4 start-up code in QEMU's Pi 4 model (`kilomind-pi4emu`, `kilomind-pi4emu-lean`), and the 30B image itself (`kilomind-virt-big`, option `--ramfile`).
 
 Most of these run on QEMU `virt` with `-cpu cortex-a76 -smp 4`. For the 30B model the SD image file itself is the emulated RAM (`run_kilomind.py --ramfile`).
 
@@ -334,7 +334,7 @@ What no emulator can check: the lean card start (no voltage switch in QEMU's car
 
 ## The packed program
 
-Before packing, the program is laid out for the packer. `tools/units.py` cuts the sources into units (each routine and each table or string group), each in its own section; the linker script puts the boot code first, then the code units, then the data units, then the font. The order of the units is in `src/order.txt`; `tools/order.py` found it by moving single units at random and keeping a move when the real packer's estimate got smaller. The search was run again for the Pi 4 build on 2026-11-29 and gave about 100 bytes.
+Before packing, the program is laid out for the packer. `tools/units.py` cuts the sources into units (each routine and each table or string group), each in its own section; the linker script puts the boot code first, then the code units, then the data units, then the font. The order of the units is in `src/order.txt`; `tools/order.py` found it by moving single units at random and keeping a move when the real packer's estimate got smaller. The search was run again for the Pi 4 build and gave about 100 bytes.
 
 `tools/pack.py --filter` then prepares the image: call instructions get the target's word number in place of the distance, and every word is stored highest byte first, so that an instruction's opcode comes before its operands. `tools/cmpack.c` packs the result: every bit is predicted by several models and a model that follows the longest earlier match; their predictions are mixed by a small learned mixer and coded with a range coder. Each model looks at a chosen set of the 8 bytes before the current one; the packer picks the sets by trying all of them. The tool also repeats the unpacker's steps in C and refuses to write a file that does not unpack to the input.
 
@@ -343,8 +343,6 @@ Before packing, the program is laid out for the packer. `tools/units.py` cuts th
 The Makefile can ask for a fixed packed size (`PADTO_kilomind-pi4`, checked by `tools/padto.py`, filler bytes in the unpacker). It is not set: smaller is better.
 
 ## Size
-
-2026-11-29:
 
 | | Pi 4 release | Pi 5 version |
 |---|---|---|

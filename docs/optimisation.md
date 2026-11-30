@@ -1,6 +1,6 @@
 # Size, start-up and speed: what was done and what was not
 
-State 2026-11-29. Numbers marked "measured" for the Pi 4 come from the owner's board (Raspberry Pi 4 Model B, 8 GB, 80-expert model). Numbers for the Pi 5 are estimates; that version has only run in the emulator.
+Numbers marked "measured" for the Pi 4 come from the owner's board (Raspberry Pi 4 Model B, 8 GB, 80-expert model). Numbers for the Pi 5 are estimates; that version has only run in the emulator.
 
 ## Where it stands
 
@@ -27,7 +27,7 @@ The owner counts the packed file on the card. The goal "below 10,000 bytes" is m
 
 Removed earlier, on both boards: the boot self-display (`self.inc`, 480 packed bytes, decision 62).
 
-A build padded with 28 filler bytes to exactly 10,000 existed on 2026-11-29 (decision 67). The owner then said that below 10,000 is as good and smaller is better; the filler is gone. The Makefile can still ask for a fixed size (`PADTO_kilomind-pi4`, `tools/padto.py`).
+A build padded with 28 filler bytes to exactly 10,000 existed (decision 67). The owner then said that below 10,000 is as good and smaller is better; the filler is gone. The Makefile can still ask for a fixed size (`PADTO_kilomind-pi4`, `tools/padto.py`).
 
 The Pi 5 version keeps everything in the first row of the table except demo typing, the fast card modes and the report lines: card-start fallbacks, PIO reads, checksums, debug UART, exception report, start-up checks. With the differences between the boards that makes it 635 bytes larger.
 
@@ -37,9 +37,9 @@ Unpacked sizes by block, measured on the Pi 4 build before the cuts: keyboard ov
 
 | Option | Packed size | State |
 |---|---|---|
-| Keyboard on the serial line in place of USB (`SERKBD`, target `kilomind-pi4-ser`): no USB, PCIe or hub code | 8,311, measured with all current cuts | The owner has not chosen it. He kept the USB keyboard when asked on 2026-11-28 |
+| Keyboard on the serial line in place of USB (`SERKBD`, target `kilomind-pi4-ser`): no USB, PCIe or hub code | 8,311, measured with all current cuts | The owner has not chosen it. He kept the USB keyboard when asked |
 | 8x8 font, built and measured as a test (high dots, square dots); the code is removed again | 9,917 and 9,913 | Not adopted: 55 to 59 bytes. The 8x16 glyphs pack to about a third, the 8x8 ones barely pack. My estimate had been 250 to 300 |
-| Bytecode interpreter for the drivers | about 7,000: my estimate of 2026-11-28 for the Pi 5 build, with bytecode for the drivers and without the SD fallback code | Not done: every bug harder to find |
+| Bytecode interpreter for the drivers | about 7,000: my estimate for the Pi 5 build, with bytecode for the drivers and without the SD fallback code | Not done: every bug harder to find |
 
 No measured option other than the serial keyboard gets near 8,000.
 
@@ -147,7 +147,7 @@ For the Pi 5 the same count gives at most 8.7 tokens per second at an assumed 10
 | 1 GB pages | Almost no TLB misses while streaming weights |
 | Vocabulary cut | Output layer 81 MiB per token instead of 134 |
 | The question is processed while it is typed, piece by piece, with the keyboard polled between layers | After Enter only the last word and 5 fixed tokens are left |
-| Pi 4: prefetch hints in the 2-bit and 3-bit kernels, ten cache lines ahead (2026-11-29) | Not yet measured on the board. The idea came from a comparison with github.com/alesha-pro/llm.asm; its other speed methods were in the engine already |
+| Pi 4: prefetch hints in the 2-bit and 3-bit kernels, ten cache lines ahead | Not yet measured on the board. The idea came from a comparison with github.com/alesha-pro/llm.asm; its other speed methods were in the engine already |
 
 | Tried or considered, not adopted | Why |
 |---|---|

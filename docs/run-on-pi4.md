@@ -76,7 +76,7 @@ After `E03` or `E05` the program stops; power off and on to try again. The relea
 
 | Build | On the board |
 |---|---|
-| Packed program at 10,430 bytes (lean card start, no checksums) | Ran: boots, 13.0 s, 43 MB/s, keyboard works, 2.7 tokens per second (photo, 2026-11-28) |
+| Packed program at 10,430 bytes (lean card start, no checksums) | Ran: boots, 13.0 s, 43 MB/s, keyboard works, 2.7 tokens per second (photo) |
 | The present 9,972 bytes (adds Esc, trimming, the name 10KILOMIND, prefetch hints; fewer start-up checks) | Not yet confirmed on the board. Passes the emulator tests |
 
 ## What is tested, and where

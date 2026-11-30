@@ -1,10 +1,10 @@
 # Research: demoscene size tricks
 
-Written on 2026-11-28 to answer one question: which methods of 4k, 8k and 64k intros could make the program smaller on the card. At that time the program was the Raspberry Pi 5 build, was called KILOMIND and was 10,229 bytes packed. The texts are left as they were written, so they use that name and those numbers.
+Written to answer one question: which methods of 4k, 8k and 64k intros could make the program smaller on the card. At that time the program was the Raspberry Pi 5 build, was called KILOMIND and was 10,229 bytes packed. The texts are left as they were written, so they use that name and those numbers.
 
 ## Files
 
-`demoscene-size-tricks.md` is the report: what the published packers do, where this program's bytes sat, and nine ranked proposals with estimates. Its sources are linked in the text. The four files of source notes it was written from were removed from the repository on 2026-11-29; they are in the git history (last present in commit `8a949f9`).
+`demoscene-size-tricks.md` is the report: what the published packers do, where this program's bytes sat, and nine ranked proposals with estimates. Its sources are linked in the text. The four files of source notes it was written from were removed from the repository; they are in the git history (last present in commit `8a949f9`).
 
 ## What came of the nine proposals
 

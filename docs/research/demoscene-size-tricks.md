@@ -1,6 +1,6 @@
 # Demoscene tricks trim KILOMIND, not to 8,000
 
-Written 2026-11-28 for the Raspberry Pi 5 build, then called KILOMIND, at 10,229 bytes packed. What was tried afterwards and what it gave: `README.md` in this folder.
+Written for the Raspberry Pi 5 build, then called KILOMIND, at 10,229 bytes packed. What was tried afterwards and what it gave: `README.md` in this folder.
 
 The research supports roughly **1,000 bytes of further saving (range about 430 to 2,000)**, which puts KILOMIND near 9,200 bytes on the card; the 2,230 bytes needed to get under 8,000 are not supported by any evidence found. No single demoscene technique is worth more than a few hundred bytes here, because KILOMIND's packer already has a richer model than Crinkler, oneKpaq, Shrinkler or upkr, and already uses the two transforms with published support on AArch64-like code (absolute call targets, opcode byte first). The remaining gains sit in four places: searching the order of routines and tables with the real packer as the judge, modelling the font and strings as their own regions, cutting the 1,016-byte unpacker (now 10% of the card image), and deleting generality from the xHCI and SDHCI drivers. A general bytecode VM, stroke or column-coded fonts, text pre-coding, stream splitting and further branch transforms all look like losses or zero. Every byte figure for KILOMIND below is an estimate or a model-side measurement by the researchers, not packer output; the literature contains no measured result for context-mixed AArch64 code at all.
 

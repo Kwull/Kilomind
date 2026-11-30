@@ -1,12 +1,12 @@
 # Requirements
 
-Last change: 2026-11-29. In the state columns "board" means the worklog records it as seen on the owner's Raspberry Pi 4, and "emulator" means it works in QEMU and has no such record.
+In the state columns "board" means it was seen on the owner's Raspberry Pi 4, and "emulator" means it works in QEMU and has not been seen on the board.
 
 ## Purpose
 
 A chat terminal for a local LLM on a Raspberry Pi, with no operating system. The owner powers on the Pi, types a message on a USB keyboard and reads the answer on an HDMI screen. On screen the program is called 10KILOMIND.
 
-Two goals drive every choice: the program file on the card must be as small as possible (measured in bytes), and replies must be as fast as the board allows. Since 2026-11-28 the owner counts only the file on the card: how much RAM the program uses does not count, as long as the model's speed is not touched.
+Two goals drive every choice: the program file on the card must be as small as possible (measured in bytes), and replies must be as fast as the board allows. The owner counts only the file on the card: how much RAM the program uses does not count, as long as the model's speed is not touched.
 
 ## Target
 
@@ -55,14 +55,14 @@ Pi 5 version: Raspberry Pi 5 with 16 GB, a card of 16 GB or larger, any HDMI mon
 | C4 | No network and no online model | owner |
 | C5 | English only: ASCII font, US keyboard layout, model output limited to ASCII tokens | owner |
 | C6 | The font is part of the program | owner |
-| C7 | The model lives on the SD card, in the same image as the program (changed from USB NVMe on 2026-11-27) | owner |
+| C7 | The model lives on the SD card, in the same image as the program (changed from USB NVMe) | owner |
 | C8 | The program never writes to the SD card | design |
 | C9 | Polling only, no interrupts | design |
 | C10 | Devices are plugged in before power-on. No hot-plug, no external USB hubs (the hub inside the Pi 4's USB chip is handled) | design |
 | C11 | The screen is the firmware's framebuffer. No GPU driver | design |
 | C12 | Model weights keep llama.cpp's quantization formats bit for bit. The converter reorders and trims, it does not quantize | design |
 | C13 | Whatever the firmware can do for free is left to the firmware (config.txt options, the screen, loading the program file). Unpacking is the exception: the program's own packer is smaller than the firmware's gzip | design |
-| C14 | The font stays 8x16 | owner. An 8x8 font was measured on 2026-11-29: 55 to 59 bytes smaller, not adopted |
+| C14 | The font stays 8x16 | owner. An 8x8 font was measured: 55 to 59 bytes smaller, not adopted |
 
 ## Non-functional requirements
 
@@ -72,7 +72,7 @@ Pi 5 version: Raspberry Pi 5 with 16 GB, a card of 16 GB or larger, any HDMI mon
 |---|---|
 | N1 | The packed program file on the card is below 10,000 bytes. Met: 9,972 bytes (`kernel_pk.img`, the program and its own unpacker) with every feature in the table above. Smaller is better |
 | N1a | The owner's dream is about 8,000 bytes. Open. The one measured way there is to give up the USB keyboard: with the keyboard on the serial line (`kilomind-pi4-ser`, no USB, PCIe or hub code) the packed file is 8,311 bytes. The owner has not chosen it |
-| N2 | The program in memory has no limit of its own (owner, 2026-11-28). Now: 20,960 bytes of code, text and font, and 236 KB of zeroed working memory |
+| N2 | The program in memory has no limit of its own (owner). Now: 20,960 bytes of code, text and font, and 236 KB of zeroed working memory |
 | N3 | No table or data in the program that can live in the model file instead, except the font and the colour tables |
 
 History of the packed size on the Pi 4: 11,380 bytes with everything; 11,161 without demo typing and debug serial output; 10,430 with the card start for the owner's board only and no checksums (this build ran on the board); 9,972 after the start-up checks and reports went and Esc and trimming came in. A build padded to exactly 10,000 bytes existed for a day (decision 67); the owner then said that below 10,000 is as good and smaller is better.

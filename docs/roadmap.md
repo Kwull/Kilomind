@@ -1,10 +1,8 @@
 # Roadmap
 
-Last change: 2026-11-29.
-
 ## Where things stand
 
-10KILOMIND runs on the owner's Raspberry Pi 4 (8 GB) with his keyboard and screen. That version is the release. The Pi 5 version builds from the same sources and has only run in the emulator; work on it is on hold (owner's decision, 2026-11-28).
+10KILOMIND runs on the owner's Raspberry Pi 4 (8 GB) with his keyboard and screen. That version is the release. The Pi 5 version builds from the same sources and has only run in the emulator; work on it is on hold (owner's decision).
 
 | Part | State |
 |---|---|
@@ -13,7 +11,7 @@ Last change: 2026-11-29.
 | Inference engine: 2-, 3-, 4-, 8-bit kernels with and without dot product, experts, 8-bit key/value cache | Compared with the reference in the emulator (Cortex-A76 and Cortex-A72 builds). On the board: 2.7 tokens per second |
 | Tokenizer | Works. 440 test strings, no differences from Python |
 | Chat loop with typing-ahead, console, header with model line, footer, expert map, load progress on the map | On the board |
-| Esc for a new chat; forgetting the older half of the conversation when the context is full | Emulator-tested (2026-11-29). Not yet run on the board |
+| Esc for a new chat; forgetting the older half of the conversation when the context is full | Emulator-tested. Not yet run on the board |
 | Model loading from the SD card: staged, most used experts first | On the board: 43 MB/s in DDR50 at 1.8 V, shared part in 13.0 s. The release loads without checksums |
 | USB keyboard (xHCI, boot protocol, key repeat, US layout, one hub) | On the board, behind the VL805's hub, with the owner's Teensy 4.1 keyboard |
 | Packer and unpacker | On the board with the 10,430-byte build. Unpack time not measured |

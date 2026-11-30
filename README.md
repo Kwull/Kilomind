@@ -16,7 +16,7 @@ A 30-billion-parameter language model on a Raspberry Pi 4, with no operating sys
 |---|---|
 | ![The start-up screen at 50.2 %, the expert map filling column by column](docs/screenshots/toshiba-loading.jpg) | ![Loaded in 13.0 s at 43 MB/s; the first question is being processed and orange cells show on the map](docs/screenshots/toshiba-cold-boot.jpg) |
 
-## Status (2026-11-29)
+## Status
 
 **The Raspberry Pi 4 version is the release.** It runs on the owner's machine: a Raspberry Pi 4 Model B with 8 GB in an old Toshiba laptop case, with a Waveshare 10.4HP-CAPQLED panel (1600 x 720) and the laptop's keyboard on a Teensy 4.1 (USB).
 
@@ -60,7 +60,6 @@ Start with `docs/summary.md` for the whole picture and `docs/run-on-pi4.md` for 
 | `docs/architecture.md` | How the program is built: start-up, memory, screen, SD card, cores, engine, build flags |
 | `docs/optimisation.md` | Size, start-up and speed: what was done, what was measured, what was tried and left out |
 | `docs/decisions.md` | Decision log with dates and reasons |
-| `docs/worklog.md` | What was done and found, in order |
 | `docs/hardware-notes.md` | Addresses and hardware facts with their sources; the values measured on the Pi 4 |
 | `docs/roadmap.md` | State of each part, what is open, known limits |
 | `docs/model-format.md` | The model file the program reads |

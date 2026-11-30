@@ -3,7 +3,7 @@
 Facts the code relies on, where each comes from, and how far it is verified. Nothing here has been confirmed on a real Raspberry Pi 5 by this project yet; the probe image does that.
 
 Sources:
-- Circle: https://github.com/rsta2/circle, commit 20bc310 (2026-11-21). A bare-metal library that is tested on the Pi 5.
+- Circle: https://github.com/rsta2/circle, commit 20bc310. A bare-metal library that is tested on the Pi 5.
 - Linux DT: `bcm2712.dtsi`, `bcm2712-rpi-5-b.dts`, `rp1.dtsi` from raspberrypi/linux, branch rpi-6.12.y.
 - Linux drivers: `pcie-brcmstb.c`, `sdhci-brcmstb.c`, `mfd/rp1.c`, same branch.
 - Raspberry Pi documentation: `config_txt/boot.adoc` and `overclocking.adoc` in raspberrypi/documentation.
@@ -57,7 +57,7 @@ Sources:
 | An SD image under 2 GB is emulated as an old card with byte addressing | Test images are padded to 4 GB |
 | QEMU starts cores from the Pi 3/4 spin table at 0xD8, not with PSCI | The emulator build uses the spin table; the PSCI path is untested |
 
-## Raspberry Pi 4 Model B 8 GB: measured on the owner's board, 2026-11-28
+## Raspberry Pi 4 Model B 8 GB: measured on the owner's board
 
 First facts in this project that come from real hardware (probe photo; board revision d03115, bootloader 2026/01/09, firmware 68a5ffa7).
 

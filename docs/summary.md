@@ -1,6 +1,6 @@
 # 10KILOMIND: what exists and what is confirmed
 
-State 2026-11-29. One page for someone who opens the project for the first time, or after a break. Details are in the other documents; each section says where.
+One page for someone who opens the project for the first time, or after a break. Details are in the other documents; each section says where.
 
 ## What it is
 
@@ -10,7 +10,7 @@ The release is the version for the owner's machine: a Raspberry Pi 4 Model B wit
 
 ## What is confirmed on the board and what is not
 
-Confirmed on the owner's Pi 4 (2026-11-28): start from the card, screen, all four cores, the card start at 1.8 V in DDR50, staged loading, the USB keyboard behind the VL805's hub, answers from the 30B model, the packed program (at 10,430 bytes).
+Confirmed on the owner's Pi 4: start from the card, screen, all four cores, the card start at 1.8 V in DDR50, staged loading, the USB keyboard behind the VL805's hub, answers from the 30B model, the packed program (at 10,430 bytes).
 
 Not yet confirmed on the board: the present 9,972-byte build. Against the 10,430-byte one it has Esc for a new chat, forgetting of old turns when the context is full, the name 10KILOMIND, prefetch hints in the weight kernels and fewer start-up checks. It passes the emulator tests.
 
@@ -46,7 +46,7 @@ On the Pi 4 the speed is set by memory: 1,500 MHz and 1,800 MHz give the same 2.
 9. The Pi 4 port: kernels without dot-product instructions, a memory layout around the device hole, PCIe and VL805 bring-up, the 1.8 V card start, the 80-expert model.
 10. The cut to below 10,000 bytes: card start for the owner's board only, no checksums, no debug UART, no start-up checks and reports. Esc and trimming were added in the same round.
 
-`worklog.md` has every step with its result. `decisions.md` has 68 numbered decisions with reasons.
+`decisions.md` has 68 numbered decisions with reasons.
 
 ## Design points that everything else depends on
 
@@ -86,7 +86,7 @@ Chat: the question runs through the model while it is typed. Esc starts a new ch
 | Overclock | Not done; the speed is set by memory |
 | 8x8 font (test build, removed again) | 9,917 or 9,913 bytes against 9,972 |
 | Keyboard on the serial line (`SERKBD`, no USB code) | 8,311 bytes packed, measured. The owner has not chosen it |
-| Packed file of exactly 10,000 bytes with filler | Built on 2026-11-29, then dropped: smaller is better |
+| Packed file of exactly 10,000 bytes with filler | Built, then dropped: smaller is better |
 
 ## Open
 
