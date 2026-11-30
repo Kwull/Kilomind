@@ -81,10 +81,14 @@ $(B)/u/kilomind.S: $(SRC) tools/units.py
 $(B)/u/kilomind.ld: src/order.txt tools/units.py
 	@mkdir -p $(B)/u
 	python3 tools/units.py ld src/order.txt $@
+# A build can have its own order of units: ORDER_<name> := file (set before the TERM line).
 define TERM
-$(B)/$(1).img: $(B)/u/kilomind.S $(B)/u/kilomind.ld
+$(B)/u/$(1).ld: $(if $(ORDER_$(1)),$(ORDER_$(1)),src/order.txt) tools/units.py
+	@mkdir -p $(B)/u
+	python3 tools/units.py ld $$< $$@
+$(B)/$(1).img: $(B)/u/kilomind.S $(B)/u/$(1).ld
 	$(AS) -I $(B)/u $(2) -o $(B)/$(1).o $(B)/u/kilomind.S
-	$(LD) -T $(B)/u/kilomind.ld -e _start -o $(B)/$(1).elf $(B)/$(1).o
+	$(LD) -T $(B)/u/$(1).ld -e _start -o $(B)/$(1).elf $(B)/$(1).o
 	$(OBJCOPY) -O binary $(B)/$(1).elf $(B)/$(1).bin
 	python3 tools/trim.py $(B)/$(1).bin $$@
 endef
@@ -118,6 +122,21 @@ $(eval $(call TERM,kilomind-virt-big,--defsym VIRT=1 --defsym PRELOADED=1 --defs
 # types a script by itself; the bottom line shows the size of the release program.
 $(eval $(call TERM,kilomind-pi4-demo,$(PI4FLAGS) --defsym DEMO_KEYS=1 --defsym DEMO_BYTES=9972))
 $(eval $(call PACKED,kilomind-pi4-demo))
+# Demo 2 (docs/demo.md): the model talks with itself; no script, no keyboard, no USB code
+ORDER_kilomind-pi4-selftalk := src/order-selftalk.txt
+$(eval $(call TERM,kilomind-pi4-selftalk,$(PI4FLAGS) --defsym DEMO_SELF=1))
+$(eval $(call PACKED,kilomind-pi4-selftalk))
+$(eval $(call TERM,kilomind-pi4emu-selftalk,$(PI4FLAGS) --defsym PI4EMU=1 --defsym FORCE_W=1600 --defsym FORCE_H=720 --defsym DEMO_SELF=1))
+$(eval $(call PACKED,kilomind-pi4emu-selftalk))
+$(eval $(call TERM,kilomind-virt-selftalk,--defsym VIRT=1 --defsym PRELOADED=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720 --defsym DEMO_SELF=1))
+# Demo 3: the smallest build. Self-talk as demo 2; the whole model is read before the chat starts,
+# no fetching of experts later, no history trimming, no error texts.
+ORDER_kilomind-pi4-min := src/order-min.txt
+$(eval $(call TERM,kilomind-pi4-min,$(PI4FLAGS) --defsym DEMO_MIN=1))
+$(eval $(call PACKED,kilomind-pi4-min))
+$(eval $(call TERM,kilomind-pi4emu-min,$(PI4FLAGS) --defsym LEAN=1 --defsym PI4EMU=1 --defsym FORCE_W=1600 --defsym FORCE_H=720 --defsym DEMO_MIN=1))
+$(eval $(call PACKED,kilomind-pi4emu-min))
+$(eval $(call TERM,kilomind-virt-sd-min,--defsym VIRT=1 --defsym LEAN=1 --defsym SCREEN_W=1600 --defsym SCREEN_H=720 --defsym DEMO_MIN=1))
 # the demo for QEMU's Pi 4 model (its SD controller, forced screen size)
 $(eval $(call TERM,kilomind-pi4emu-demo,$(PI4FLAGS) --defsym PI4EMU=1 --defsym FORCE_W=1600 --defsym FORCE_H=720 --defsym DEMO_KEYS=1 --defsym DEMO_BYTES=9972))
 $(eval $(call PACKED,kilomind-pi4emu-demo))
@@ -219,10 +238,16 @@ clean:
 
 # The files of both boot partitions, for the repository (release/README.md). The models are not included.
 FW := boot/firmware
-release: $(B)/kilomind-pi4-packed.img $(B)/kilomind-pi5-packed.img $(B)/kilomind-pi4-demo-packed.img
+release: $(B)/kilomind-pi4-packed.img $(B)/kilomind-pi5-packed.img $(B)/kilomind-pi4-demo-packed.img $(B)/kilomind-pi4-selftalk-packed.img $(B)/kilomind-pi4-min-packed.img
 	@mkdir -p release/pi4 release/pi5/overlays release/pi4-demo
 	cp $(B)/kilomind-pi4-demo-packed.img release/pi4-demo/kernel_demo.img
 	sed 's/^kernel=kernel_pk.img/kernel=kernel_demo.img/' boot/config-pi4.txt > release/pi4-demo/config.txt
+	@mkdir -p release/pi4-selftalk
+	cp $(B)/kilomind-pi4-selftalk-packed.img release/pi4-selftalk/kernel_selftalk.img
+	sed 's/^kernel=kernel_pk.img/kernel=kernel_selftalk.img/' boot/config-pi4.txt > release/pi4-selftalk/config.txt
+	@mkdir -p release/pi4-min
+	cp $(B)/kilomind-pi4-min-packed.img release/pi4-min/kernel_min.img
+	sed 's/^kernel=kernel_pk.img/kernel=kernel_min.img/' boot/config-pi4.txt > release/pi4-min/config.txt
 	cp $(B)/kilomind-pi4-packed.img release/pi4/kernel_pk.img
 	cp boot/config-pi4.txt release/pi4/config.txt
 	cp $(FW)/start4.elf $(FW)/fixup4.dat $(FW)/bcm2711-rpi-4-b.dtb $(FW)/LICENCE.broadcom release/pi4/

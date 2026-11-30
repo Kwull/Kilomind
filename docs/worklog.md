@@ -329,3 +329,34 @@ Short notes on what was done and found, newest last. Facts that later work depen
   `Raspberry Pi 4`, loads the model and types its first question by itself. Lesson: a build for the
   board gets one run in the Pi 4 emulator before it is handed over.
 - 2026-11-29: the owner's blog post is out (https://kw.gl/posts/kilomind/). README opens with its hero photo, links to the post and the videos (youtube Kc0c76VGCHE, shorts cIn9e3WtNU4) and two more photos of the real screen; the three photos are in docs/screenshots (toshiba-*.jpg). The photos show the demo build running on the board: first confirmation that it and Esc work there.
+- 2026-11-30: two more demo builds for the Pi 4 (docs/demo.md).
+  - Demo 2, self-talk (`DEMO_SELF`, `kilomind-pi4-selftalk`, 7,632 bytes packed): the model writes the
+    user's turn itself (`self_gen`, `sample`) and answers it. No USB code, no line editing, no
+    typing-ahead, no tokenizer encoder, no trimming. Own unit order (`src/order-selftalk.txt`).
+  - The first version on the board asked the same question again and again and the same at every
+    boot. Two causes: the random state was seeded once from the timer and passed through a plain
+    xorshift, whose first outputs barely differ for seeds that differ in their low bits; and inside
+    a dialog the model copies the previous question. Now: the state is mixed with the timer at
+    every draw, multiplied by an odd constant and folded; the first three tokens of a question are
+    drawn evenly among all within 3.5 of the best score; the first token must begin with a capital
+    letter and may not have opened an earlier question of the dialog. Three emulator boots gave three
+    different openings; a preview with the real 30B model on the PC (tools/ref.py, same rule) gave
+    "Given that a=2, b=3, and c=4, what is" and, with the first rule, a question about the cost of a
+    trip to Japan.
+  - Flow on the owner's wish: one dialog while the context has room for one more exchange, then a
+    new chat with a new subject (was: a new chat every three exchanges).
+  - Demo 3, smallest (`DEMO_MIN`, `kilomind-pi4-min`, 7,303 bytes packed): demo 2 with the whole
+    model read before the chat (shared part, then all experts in one piece; map and percentage as
+    progress), no on-demand or background loading, no "in RAM" bookkeeping, no orange or dark cells,
+    no error texts, no `loaded` line.
+  - Tests: emulator runs with the small model (self-talk; load-all from the emulated card with the
+    2-layer 30B cut); both packed twins boot in QEMU's Pi 4 model. Not yet on the board in this
+    form. The release program is byte-for-byte unchanged (9,972).
+- 2026-11-30, owner's photo of demo 2 on the board (the build before the randomness fix): after the
+  question the text went on in the question's colour with an answer ("Sure! A laptop is ..."), and
+  the real answer then repeated it. Cause: the model, writing the user's turn, did not end it and
+  went on to answer its own question inside that turn, up to the length limit. Now a question ends
+  at its question mark at once, or at the first line end; the line-end token is not given to the
+  model. The cursor block is erased before every token (a block could stay behind in the text).
+  Demo 3 has the same code and the same fix. The photo also shows that demo 2 runs on the board
+  without any USB code: the panel stays powered.

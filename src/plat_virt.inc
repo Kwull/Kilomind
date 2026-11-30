@@ -120,6 +120,7 @@ s_ramfb:    .asciz "etc/ramfb"
 plat_late:                              // nothing to do on this machine
     ret
 
+.ifndef NOUSB
 // kbd_start: find the USB controller on PCI bus 0, give it an address and
 // start the keyboard on it.
 kbd_start:
@@ -145,3 +146,4 @@ kbd_start:
     bl      usb_init
 3:  ldp     x29, x30, [sp], #16
     ret
+.endif

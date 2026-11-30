@@ -127,6 +127,62 @@ read_blocks:
     ldp     x29, x30, [sp], #48
     ret
 
+.ifdef DEMO_MIN
+// load_model (smallest build): reads the whole model before the chat starts: the
+// shared part, then all experts, which lie behind a gap in one piece. No expert
+// is fetched later, so there is no bookkeeping of what is in RAM. The map and the
+// percentage show how far it is. Returns w0 = 0 if ok.
+load_model:
+    stp     x29, x30, [sp, #-64]!
+    stp     x19, x20, [sp, #16]
+    stp     x21, x22, [sp, #32]
+    stp     x23, x24, [sp, #48]
+    bl      sd_ready
+    cbnz    w0, 9f
+    mov     x0, #0                      // the first 4 KB: the header
+    mov     w1, #8
+    bl      read_blocks
+    cbnz    w0, 9f
+    LDI     x21, MODEL_BASE
+    bl      model_info
+    ldr     x19, [x21, #H_SHARED]
+    lsr     x19, x19, #9                // end of the shared part, in blocks
+    ldr     x0, [x21, #H_LAYERS]
+    add     x0, x21, x0
+    ldr     x22, [x0, #L_GATE + D_OFF]
+    lsr     x22, x22, #9                // first block of the experts
+    ldr     x24, [x21, #H_SIZE]
+    add     x24, x24, #511
+    lsr     x24, x24, #9                // end of the file
+    sub     x23, x24, x22
+    add     x23, x23, x19               // blocks to read in all
+    mov     x20, #8
+    mov     x21, #8                     // blocks read
+1:  sub     x1, x19, x20
+    mov     x0, #LOAD_CHUNK
+    cmp     x1, x0
+    csel    x1, x1, x0, lo
+    mov     x0, x20
+    add     x20, x20, x1
+    add     x21, x21, x1
+    bl      read_blocks
+    cbnz    w0, 9f
+    mov     x0, x21
+    mov     x1, x23
+    bl      load_show
+    cmp     x20, x19
+    b.lo    1b
+    cmp     x19, x24                    // the shared part is in: now the experts
+    mov     x20, x22
+    mov     x19, x24
+    b.ne    1b
+    mov     w0, #0
+9:  ldp     x23, x24, [sp, #48]
+    ldp     x21, x22, [sp, #32]
+    ldp     x19, x20, [sp, #16]
+    ldp     x29, x30, [sp], #64
+    ret
+.else
 // load_model: reads the shared part of the model (everything except the
 // experts) into RAM at MODEL_BASE and checks its CRC. Returns w0 = 0 if ok;
 // 1 = the card cannot be read, 2 = no model on the card, 3 = wrong checksum.
@@ -234,6 +290,8 @@ load_model:
     ldp     x29, x30, [sp], #64
     ret
 
+.endif
+
 // load_show: x0 = blocks read, x1 = blocks to read. Percent in the big letters
 // at the top right; the expert map fills with colour, column by column.
 load_show:
@@ -273,6 +331,7 @@ load_show:
     ldp     x29, x30, [sp], #48
     ret
 
+.ifndef DEMO_MIN
 // load_expert: w0 = layer, w1 = expert. Makes sure that expert's matrices are
 // in RAM: reads them from the card if they are not there yet and checks their
 // CRC. A read error or a wrong checksum stops the program with a message.
@@ -405,3 +464,4 @@ s_experr:   .asciz "\nE05 %d\n"
 s_experr:   .asciz "\nE05 expert %d, SD %x\n"
 .endif
     .balign 4
+.endif

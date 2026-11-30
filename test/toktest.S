@@ -4,6 +4,9 @@
 
     .arch   armv8.2-a+crc+dotprod
 
+.ifdef PRELOADED
+.equ ALLRAM, 1
+.endif
     .include "defs.inc"
     .include "boot.inc"
     .include "io.inc"

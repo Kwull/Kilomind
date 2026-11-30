@@ -238,4 +238,9 @@
     VAR V_XROUTE,   4                   // the hub port it is on (0 = on a root port),
     VAR V_XTTS,     4                   // and the hub that translates for it (slot, port << 8)
     VAR V_PAD0,     4
+    VAR V_LASTC,    4                   // self-talk demo: last character written
+    VAR V_RNG,      8                   // and its random number state
+    VAR V_QN,       4                   // openings of the questions of this dialog: how many,
+    VAR V_QBAN,     64                  // and their first tokens
+.equ QBAN_MAX, 16
 .equ VARS_SIZE, _voff

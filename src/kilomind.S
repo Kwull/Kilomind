@@ -19,6 +19,20 @@
 .endif
 .endif
 
+.ifdef SERKBD
+.equ NOUSB, 1                           // keyboard on the serial line: no USB code
+.endif
+.ifdef DEMO_MIN
+.equ DEMO_SELF, 1                       // the smallest build: the self-talk demo with everything
+.equ ALLRAM, 1                          // read from the card before the chat starts, and no more
+.endif
+.ifdef PRELOADED
+.equ ALLRAM, 1                          // every expert is in RAM from the start
+.endif
+.ifdef DEMO_SELF
+.equ NOUSB, 1                           // the self-talk demo has no keyboard at all
+.endif
+
     .include "defs.inc"
     .include "boot.inc"
     .include "io.inc"
@@ -28,7 +42,7 @@
     .include "tok.inc"
     .include "chat.inc"
     .include "map.inc"
-.ifndef SERKBD
+.ifndef NOUSB
     .include "usbkbd.inc"
 .endif
 .ifndef PRELOADED
@@ -75,11 +89,14 @@ main:
     bl      footer
     bl      smp_start
     bl      plat_late
-.ifndef SERKBD
+.ifndef NOUSB
     bl      kbd_start
 .endif
 .ifndef PRELOADED
     bl      load_model
+.ifdef DEMO_MIN
+    cbnz    w0, halt
+.else
     cbz     w0, 2f
     mov     w1, w0
 .ifndef LEAN
@@ -89,6 +106,7 @@ main:
     bl      kprintf
     b       halt
 2:
+.endif
 .endif
     LDI     x0, MODEL_BASE
     bl      eng_init
@@ -144,11 +162,14 @@ s_wrong_el: .asciz "E01 not at EL2\n"
 .ifndef LEAN
 s_nomodel:  .asciz "E02 no model\n"
 .endif
+.ifdef DEMO_MIN
+.else
 .ifdef LEAN
 s_loaderr:  .asciz "\nE03 %d\n"
 .else
 s_loaderr:  .asciz "\nE03 load failed: step %d, SD %x\n"
 s_noram:    .asciz "E04 needs %d MB of RAM\n"
+.endif
 .endif
     .balign 4
 

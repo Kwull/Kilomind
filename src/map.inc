@@ -50,8 +50,10 @@ map_cell:
     adr     x5, map_pal                 // The colour runs from "empty" to a middle colour at
     ldr     w7, [x5], #4                // brightness 5 and from there to the fresh colour at 15,
     and     w4, w2, #15                 // each colour channel in a straight line.
+.ifndef DEMO_MIN
     tbz     w2, #7, 1f
     add     x5, x5, #8
+.endif
 1:  mov     w6, #5
     cmp     w4, w6
     b.ls    11f
@@ -72,7 +74,7 @@ map_cell:
     orr     w3, w9, w3, lsl #8
     subs    w8, w8, #8
     b.pl    12b
-.ifndef PRELOADED
+.ifndef ALLRAM
     tbnz    w2, #6, 2f
     tst     w2, #15
     b.ne    2f
@@ -303,6 +305,9 @@ map_init:
     ldp     x29, x30, [sp], #48
     ret
 
+.ifdef DEMO_MIN
+s_map:  .asciz "pink = expert in use"
+.else
 .ifdef PRELOADED
 s_map:  .asciz "layers ->   experts v\npink: used"
 .else
@@ -310,6 +315,7 @@ s_map:  .asciz "layers ->   experts v\npink: used"
 s_map:  .asciz "pink RAM orange read dark SD"
 .else
 s_map:  .asciz "layers ->   experts v\npink RAM orange read dark SD"
+.endif
 .endif
 .endif
 s_info1:    .asciz "%s"
@@ -330,4 +336,6 @@ s_foot2:    .asciz "Raspberry Pi 5, %d GB RAM"
 map_pal:
     .word   0x16203a
     .word   0x2e4daa, 0xff5cd6
+.ifndef DEMO_MIN
     .word   0x754821, 0xffb454
+.endif

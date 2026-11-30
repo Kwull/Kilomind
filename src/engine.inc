@@ -111,6 +111,7 @@ eng_init:
 .endif
     str     w1, [x28, #V_NUSED]
     str     wzr, [x28, #V_POS]
+.ifndef DEMO_SELF
     ldr     x1, [x0, #H_ROPE]           // The extra rotation for positions dropped by trimming
     add     x1, x0, x1                  // (chat.inc) starts as the table's row for position 0,
     adr     x2, ropeskip                // which turns nothing. It is never set back: a new chat
@@ -119,6 +120,7 @@ eng_init:
     str     w4, [x2], #4
     subs    w3, w3, #1
     b.ne    2b
+.endif
     mov     w0, #0
     ret
 1:  mov     w0, #1
@@ -713,10 +715,12 @@ heads_norm_rope:
     mov     x1, x22
     ldr     w2, [x26, #H_HDIM]
     bl      rope
+.ifndef DEMO_SELF
     mov     x0, x19                     // and by the positions that trimming has dropped (see trim)
     adr     x1, ropeskip
     ldr     w2, [x26, #H_HDIM]
     bl      rope
+.endif
     ldr     w0, [x26, #H_HDIM]
     add     x19, x19, x0, lsl #2
     subs    w20, w20, #1
@@ -1169,18 +1173,22 @@ ffn_block:
     bl      vzero
     mov     w21, #0
 1:  add     x9, x27, #W_SEL
+.ifndef ALLRAM
 .ifdef EXPERT_MAP
     ldr     w19, [x28, #V_ELOADED]
 .endif
-.ifndef PRELOADED
     ldr     w1, [x9, x21, lsl #2]       // fetch this expert from the card if it is not in RAM yet
     mov     w0, w24
     bl      load_expert
     add     x9, x27, #W_SEL
 .endif
 .ifdef EXPERT_MAP
+.ifdef ALLRAM
+    mov     w2, #0
+.else
     ldr     w2, [x28, #V_ELOADED]       // show it on the map: 1 = it was just read from the card
     sub     w2, w2, w19
+.endif
     ldr     w1, [x9, x21, lsl #2]
     mov     w0, w24
     bl      map_hit
@@ -1323,9 +1331,11 @@ eng_forward:
 .ifdef EXPERT_MAP
     bl      map_tick                    // the expert map fades
 .endif
+.ifndef DEMO_SELF
     ldr     x0, [x28, #V_HOOK]          // the chat looks at the keyboard between layers while
     cbz     x0, 3f                      // it runs typed text through the model
     blr     x0
+.endif
 3:  add     x25, x25, #LAYER_REC
     add     w24, w24, #1
     ldr     w0, [x26, #H_NLAYER]

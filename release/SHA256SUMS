@@ -1,5 +1,9 @@
 44fc8292463cd229fce9eb4784a20a03ff5eca93444ba80ad0e594625b7b53bc  ./pi4-demo/config.txt
 905c678fec8298aff9f42cc8a96488cd4ee356cd68172e0f5f69dd61c297b91b  ./pi4-demo/kernel_demo.img
+99ad99a213ad8e8cff876563c4780103f59b35bcd70666ca327b17d92d437911  ./pi4-min/config.txt
+b64bdb85afd3dbafc481e164e7de7d181cd7214214cd8a2afe469bac241b1d4d  ./pi4-min/kernel_min.img
+3e0834bd2104d2126c4811157e37fe36cc7d5423bfdcefef6c4b79cddf54c587  ./pi4-selftalk/config.txt
+7bc81dc2cf2ce75718fa73e0a045a436daea598314a19686af56317b185aea31  ./pi4-selftalk/kernel_selftalk.img
 c7283ff51f863d93a275c66e3b4cb08021a5dd4d8c1e7acc47d872fbe52d3d6b  ./pi4/LICENCE.broadcom
 78327a03eb80f4ce8869768541a116c17894f37e52475332892ac6eee1644437  ./pi4/bcm2711-rpi-4-b.dtb
 2935edd88efeb032b7c6ec77dbf93bb36cf4bdb161b2241d3cebe3a5d8aff134  ./pi4/config.txt

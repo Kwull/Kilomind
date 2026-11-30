@@ -349,6 +349,9 @@ con_redraw:
 // con_putc: w0 = character. Handles newline, carriage return and backspace.
 // Keeps x19 and up.
 con_putc:
+.ifdef DEMO_SELF
+    str     w0, [x28, #V_LASTC]         // the self-talk demo ends a turn at a sentence or line end
+.endif
     ldr     x9, [x28, #V_FB]
     cbz     x9, 9f
     stp     x29, x30, [sp, #-32]!
@@ -357,10 +360,14 @@ con_putc:
     ldr     w20, [x28, #V_CY]
     cmp     w0, #10
     b.eq    3f
+.ifndef DEMO_SELF
     cmp     w0, #13
     b.eq    5f
+.endif
+.ifndef DEMO_SELF
     cmp     w0, #8
     b.eq    6f
+.endif
     cmp     w0, #32
     b.lo    8f
     ldr     w1, [x28, #V_ATTR]
@@ -396,12 +403,16 @@ con_putc:
     b.lo    7b
     bl      con_redraw
     b       8f
+.ifndef DEMO_SELF
 5:  mov     w19, #0                     // carriage return
     b       8f
+.endif
+.ifndef DEMO_SELF
 6:  cbz     w19, 8f                     // backspace
     sub     w19, w19, #1
     mov     w2, #32
     bl      1f
+.endif
 8:  str     w19, [x28, #V_CX]
     str     w20, [x28, #V_CY]
     ldp     x19, x20, [sp, #16]

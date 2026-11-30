@@ -8,6 +8,7 @@
 //   token table  the characters of every token, for output
 // tools/ref.py has the same algorithm in Python (class Tokenizer).
 
+.ifndef DEMO_SELF
 // tok_class: w0 = character. Returns w0 = 0 letter, 1 digit, 2 blank (space,
 // tab), 3 line end, 4 anything else. Clobbers w1.
 tok_class:
@@ -271,6 +272,8 @@ tok_encode:
     ldp     x19, x20, [sp, #16]
     ldp     x29, x30, [sp], #80
     ret
+
+.endif                                  // DEMO_SELF
 
 // tok_print: w0 = token number. Writes its characters to the screen and UART.
 tok_print:

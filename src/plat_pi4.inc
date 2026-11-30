@@ -15,7 +15,7 @@ plat_late:
 .endif
     ret
 
-.ifndef SERKBD
+.ifndef NOUSB
 // kbd_start: bring up the PCIe link to the VL805 USB controller, have the
 // firmware load that chip's own firmware, and look for a keyboard (usb_init;
 // the Pi 4's USB 2 ports are behind a hub inside the VL805, which the driver

@@ -70,3 +70,45 @@ During a pause the answer stays on screen and nothing moves except the colour wa
 - Nothing is typed after the prompt: the first key comes about 6 s after the prompt. Between the first answer and the loop the program waits for the full map; that takes minutes and is intended.
 - The first answer is very slow: intended, see above.
 - `E03` or `E05` with a number: the card could not be read. Power off and on.
+
+# Demo 2: the model talks with itself
+
+`release/pi4-selftalk/kernel_selftalk.img`. No keyboard, no script: the model writes the question itself, answers it, writes the next question, and so on. Nothing in the program names a subject.
+
+How a question comes about: after an answer the chat format says "now the user speaks". The program lets the model go on writing from there, so the model writes what a user would say. The words of a question are drawn at random:
+
+- the first three tokens evenly among all plausible ones, the first of them beginning with a capital letter, so the openings spread ("Write", "Can", "What", "Given", "How" and so on) and with them the subjects;
+- the first token may not be one that opened an earlier question of the same dialog, which keeps the model from repeating its last question;
+- later tokens by their probability.
+
+The random numbers are mixed with the timer at every draw, so two starts of the machine do not take the same path. Answers take the most likely word, as in the release.
+
+The flow:
+
+| When | What happens |
+|---|---|
+| Power-on to prompt | As the release: the map fills, the percentage counts up, 13 s |
+| 4 s after the prompt | The first question writes itself, then the answer. Experts still come from the card: slow, orange cells |
+| After the first answer | It waits until every expert is in RAM (the map has no dark cell), about two and a half minutes |
+| From then on | 16 s pause, question, answer, 16 s pause, question, answer. The dialog stays on its subject and goes on while the context has room for one more exchange |
+| Context nearly full | The screen clears and a new dialog starts with a new subject. With 2,048 tokens of context that is after about 8 to 12 exchanges |
+
+Limits on length: a question ends at the model's own end of turn, or at a sentence end after 40 tokens, at the latest after 70. An answer ends at the model's own end, or at the next line end after 110 tokens, or at the next sentence end after 180, at the latest after 260. That is two to three paragraphs.
+
+This build has no USB code at all, no line editing and no typing-ahead. The bottom line shows its real size, 7,652 bytes. Not tested on the board with this build: whether the panel stays powered when the USB chip is never started. It did so with the probe, which also leaves the chip alone.
+
+To put it on the card: copy `kernel_selftalk.img` and the `config.txt` next to it. To go back: the `config.txt` from `release/pi4/`.
+
+# Demo 3: the smallest build
+
+`release/pi4-min/kernel_min.img`. The same self-talk as demo 2 and the same screen while it talks, with everything removed that a machine without a keyboard does not need:
+
+- The whole model is read before the chat starts, in one go: the shared part and then all 3,840 experts, about two and a half minutes at 43 MB/s. The map fills with colour and the percentage counts to 100 the whole time, so it is plain that it loads and how far it is.
+- Because every expert is in RAM from the first question, nothing is fetched later: no record of what is loaded, no reading in the background, no orange cells and no dark cells. Every answer runs at full speed, the first one included. The line under the map reads `pink = expert in use`.
+- No history trimming: the dialog ends before the context is full.
+- No texts for errors. If the card cannot be read the program stops.
+- No `loaded in ... s` line.
+
+What stays as in the release: the logo with its colour wave, the model line, the big tokens per second, the expert map with the layer marker, the line after each answer, the two bottom lines.
+
+The bottom line shows its real size, 7,328 bytes.

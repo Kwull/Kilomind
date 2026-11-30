@@ -19,6 +19,14 @@ This is the release. It runs on the owner's board.
 
 For photos and video on the owner's machine: the program types a script of questions by itself. Two files to copy onto a card that already has the release: `kernel_demo.img` (10,314 bytes) and a `config.txt` that names it. `docs/demo.md` has the script with its times.
 
+## pi4-selftalk: the model talks with itself
+
+Demo 2. No keyboard and no script: the model writes its own questions, drawn at random, and answers them. One dialog per subject until the context is nearly full, then a new one. No USB code. `kernel_selftalk.img` (7,652 bytes) and a `config.txt` that names it.
+
+## pi4-min: the smallest build
+
+Demo 3. The same self-talk and the same screen, with the whole model read before the chat starts and everything else removed that a machine without a keyboard does not need. `kernel_min.img` (7,328 bytes) and a `config.txt` that names it.
+
 ## pi5: Raspberry Pi 5
 
 Built from the same sources. It has only run in the emulator, never on a real Pi 5.

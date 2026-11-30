@@ -3,6 +3,7 @@
 .equ LINE_MAX, 1000                     // longest input line in characters
 .equ CTX_MARGIN, 48                     // tokens kept free at the end of the context
 
+.ifndef DEMO_SELF
 // getc: returns w0 = next character typed, or -1 if there is none. Characters
 // come from the debug UART and from the USB keyboard.
 getc:
@@ -325,6 +326,8 @@ type_poll:
 9:  ldp     x29, x30, [sp], #16
     ret
 
+.endif                                  // DEMO_SELF
+
 // feed_list: w0 = which fixed part of the prompt (0 = start of a chat,
 // 1 = "now the assistant answers", 2 = "now the user speaks again").
 // Runs its tokens through the model.
@@ -361,6 +364,7 @@ new_chat:
     str     w0, [x28, #V_CY]
     b       chat
 
+.ifndef DEMO_SELF
 // trim: the context is full. Forgets the older half of the conversation; the
 // system prompt stays. In every layer's keys and values the newer half moves
 // down to where the conversation began. The tokens keep the positions they were
@@ -414,10 +418,15 @@ trim:
     ldp     x29, x30, [sp], #16
     ret
 
+.endif
+
 // chat: never returns.
 chat:
     adr     x0, stack0_top              // (also entered from inside read_line)
     mov     sp, x0
+.ifdef DEMO_SELF
+    str     wzr, [x28, #V_QN]           // a new dialog: no openings used yet
+.endif
     str     wzr, [x28, #V_POS]          // empty context, then the system prompt
     ldr     x9, [x28, #V_MODEL]
     ldr     x10, [x9, #H_START]
@@ -452,6 +461,307 @@ chat:
 8:  mov     w0, #0
     bl      feed_list
 .endif
+.ifdef DEMO_SELF
+// ---- Self-talk demo: no keyboard. The model writes the question itself, then
+// answers it, and so on. A question is the model continuing the text after
+// "now the user speaks"; its words are drawn at random by their probability
+// (sample), so every run takes another path. Answers take the most likely
+// word, as in the release. Nothing here contains a topic or a question.
+//
+// V_DEMOI counts the exchanges, V_RDL is 1 once every expert is in RAM.
+.equ SELF_Q_SOFT,   40                  // a question ends at a sentence end from this many tokens on
+.equ SELF_Q_HARD,   70                  // and in any case here
+.equ SELF_A_PARA,   110                 // an answer ends at the next line end from here on,
+.equ SELF_A_SENT,   180                 // at the next sentence end from here on,
+.equ SELF_A_HARD,   260                 // and in any case here: two to three paragraphs
+.equ SELF_NEED,     SELF_Q_HARD + SELF_A_HARD + CTX_MARGIN  // room one more exchange needs
+
+1:  ldr     w0, [x28, #V_DEMOI]         // pause: 4 s before the very first question, else 16 s
+    ldr     x1, [x28, #V_FRQ]
+    lsl     x2, x1, #2
+    lsl     x1, x1, #4
+    cmp     w0, #0
+    csel    x0, x2, x1, eq
+    bl      self_wait
+    ldr     w0, [x28, #V_DEMOI]
+    add     w1, w0, #1
+    str     w1, [x28, #V_DEMOI]
+    ldr     x9, [x28, #V_MODEL]         // The dialog goes on while the context has room for one
+    ldr     w1, [x9, #H_NCTX]           // more exchange. Then: a new chat, which means a new subject.
+    ldr     w2, [x28, #V_POS]
+    add     w2, w2, #SELF_NEED
+    cmp     w2, w1
+    b.hs    new_chat
+2:  mov     w0, #0x80                   // the question, in the user's colour
+    str     w0, [x28, #V_ATTR]
+    adr     x0, s_prompt
+    bl      puts
+    mov     w19, #1
+    bl      self_gen
+    str     wzr, [x28, #V_ATTR]
+    ldr     w0, [x28, #V_LASTC]         // (not a second line end if the question closed with one)
+    cmp     w0, #10
+    b.eq    21f
+    mov     w0, #10
+    bl      putc
+21: mov     w0, #1
+    bl      feed_list
+    mov     w19, #0                     // the answer
+    bl      self_gen
+    mov     w1, w0
+    ldr     w2, [x28, #V_RATE]
+    mov     w3, #100
+    mul     w2, w2, w3
+    ldr     w3, [x28, #V_POS]
+    ldr     x9, [x28, #V_MODEL]
+    ldr     w4, [x9, #H_NCTX]
+    adr     x0, s_stats
+    bl      kprintf
+    mov     w0, #10
+    bl      putc
+    mov     w0, #2
+    bl      feed_list
+.ifndef ALLRAM
+    ldr     w0, [x28, #V_RDL]           // after the first answer: wait until the map is full
+    cbnz    w0, 1b
+    mov     x0, #0
+    bl      self_wait
+    mov     w0, #1
+    str     w0, [x28, #V_RDL]
+.endif
+    b       1b
+
+// self_gen: w19 = 1 for a question (sampled), 0 for an answer (most likely
+// token). Writes tokens until the model ends the turn or the turn is long
+// enough. Returns w0 = tokens written; the rate is in V_RATE.
+self_gen:
+    stp     x29, x30, [sp, #-48]!
+    stp     x21, x22, [sp, #16]
+    str     x23, [sp, #32]
+    mov     w21, #0
+    str     wzr, [x28, #V_RATE]
+    mrs     x22, cntpct_el0
+1:  bl      eng_logits
+    cbz     w19, 2f
+    mov     w0, w21
+    bl      sample
+    b       3f
+2:  bl      eng_argmax
+3:  mov     w23, w0
+    ldr     x9, [x28, #V_MODEL]
+    ldr     w0, [x9, #H_IMEND]
+    cmp     w23, w0
+    b.eq    9f
+    ldr     w0, [x9, #H_EOT]
+    cmp     w23, w0
+    b.eq    9f
+    mov     w0, #32                     // (the block would stay behind when the token starts a new line)
+    bl      cursor
+    mov     w0, w23
+    bl      tok_print
+    mov     w0, #127
+    bl      cursor
+    add     w21, w21, #1
+    cmp     w21, #2                     // (no rate from one token alone)
+    b.lo    4f
+    mrs     x0, cntpct_el0              // tokens so far / time so far, in tenths per second
+    sub     x0, x0, x22
+    ldr     x1, [x28, #V_FRQ]
+    mov     w2, #10
+    mul     x1, x1, x2
+    mov     w3, w21
+    mul     x1, x1, x3
+    udiv    x0, x1, x0
+    str     w0, [x28, #V_RATE]
+    bl      show_rate
+4:  cbz     w19, 41f                    // A question is one paragraph: a line end closes it. That
+    ldr     w0, [x28, #V_LASTC]         // token is not given to the model, or it would go on and
+    cmp     w0, #10                     // answer its own question inside the user's turn.
+    b.eq    9f
+41: mov     w0, w23
+    bl      eng_forward
+.ifndef DEMO_SELF                       // (self-talk: a new chat starts before the context is full)
+    ldr     x9, [x28, #V_MODEL]         // context full: forget the older half
+    ldr     w1, [x9, #H_NCTX]
+    ldr     w2, [x28, #V_POS]
+    add     w2, w2, #CTX_MARGIN
+    cmp     w2, w1
+    b.lo    5f
+    bl      trim
+.endif
+5:  ldr     w0, [x28, #V_LASTC]         // long enough? Then stop at a good place.
+    cmp     w0, #10
+    cset    w1, eq                      // w1: a line has just ended
+    cmp     w0, #'.'
+    mov     w3, #'?'
+    ccmp    w0, w3, #4, ne
+    mov     w3, #'!'
+    ccmp    w0, w3, #4, ne
+    cset    w2, eq
+    orr     w2, w2, w1                  // w2: a sentence or a line has just ended
+    cbz     w19, 6f
+    cmp     w0, #'?'                    // a question mark ends the question at once
+    b.eq    9f
+    cmp     w21, #SELF_Q_HARD
+    b.hs    9f
+    cmp     w21, #SELF_Q_SOFT
+    b.lo    1b
+    cbnz    w2, 9f
+    b       1b
+6:  cmp     w21, #SELF_A_HARD
+    b.hs    9f
+    cmp     w21, #SELF_A_PARA
+    b.lo    1b
+    cbnz    w1, 9f
+    cmp     w21, #SELF_A_SENT
+    b.lo    1b
+    cbnz    w2, 9f
+    b       1b
+9:  mov     w0, #32
+    bl      cursor
+    mov     w0, w21
+    ldr     x23, [sp, #32]
+    ldp     x21, x22, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
+
+// self_wait: x0 = timer ticks to wait, 0 = until every expert is in RAM. The
+// logo's colour wave, the map's fading and the loading of experts go on.
+self_wait:
+    stp     x29, x30, [sp, #-32]!
+    str     x19, [sp, #16]
+    mov     x19, x0
+    cbz     x0, 1f
+    mrs     x1, cntpct_el0
+    add     x19, x0, x1
+1:  mrs     x0, cntpct_el0              // move the colour wave in the header, about 25 times a second
+    ubfx    w0, w0, #21, #1
+    ldr     w1, [x28, #V_ANIM]
+    cmp     w0, w1
+    b.eq    2f
+    str     w0, [x28, #V_ANIM]
+    ldr     w0, [x28, #V_PHASE]
+    add     w0, w0, #6
+    str     w0, [x28, #V_PHASE]
+    bl      logo
+2:  bl      map_tick
+    mov     w0, #-1                     // nothing is computed: no layer marker on the map
+    bl      map_mark
+.ifndef ALLRAM
+    bl      load_idle
+.endif
+    cbz     x19, 3f
+    mrs     x0, cntpct_el0
+    cmp     x0, x19
+    b.lo    1b
+    b       4f
+3:
+.ifndef ALLRAM
+    ldr     w0, [x28, #V_ELOADED]
+    ldr     w1, [x28, #V_ETOTAL]
+    cmp     w0, w1
+    b.lo    1b
+.endif
+4:  ldr     x19, [sp, #16]
+    ldp     x29, x30, [sp], #32
+    ret
+
+// sample: w0 = number of the token inside the question (0 = its first). The
+// next token, drawn at random.
+//   The first three tokens: evenly among all tokens whose score is within 3.5 of
+//   the best. That spreads the openings ("Write", "Can", "What", "How", ...) and
+//   with them the subjects, and it keeps the model from copying the question
+//   before. The first token begins with a capital letter and may not be one that
+//   opened an earlier question of this dialog (V_QBAN).
+//   Later tokens: by their probability, among those within 4 of the best.
+// One pass: every candidate replaces the choice so far with probability
+// (its weight / sum of the weights up to it).
+// Random numbers: the state is mixed with the timer at every draw, multiplied
+// and folded, so two boots never draw alike. Needs eng_logits before. Returns w0.
+sample:
+    stp     x29, x30, [sp, #-80]!
+    stp     x19, x20, [sp, #16]
+    stp     x21, x22, [sp, #32]
+    str     x23, [sp, #48]
+    stp     d8, d9, [sp, #56]
+    str     d10, [sp, #72]
+    mov     w23, w0
+    bl      eng_argmax
+    mov     w19, w0                     // the choice so far: the best one
+    fmov    s8, s0                      // its score
+    fmov    s9, wzr                     // sum of the weights
+    fmov    s10, #-4.0                  // how far below the best a candidate may be
+    fmov    s1, #-3.5
+    cmp     w23, #3
+    fcsel   s10, s1, s10, lo
+    ldr     x1, [x28, #V_MODEL]
+    ldr     w21, [x1, #H_NVOCAB]
+    ldr     x20, [x28, #V_WORK]
+    add     x20, x20, #W_LOGITS
+    mov     w22, #0
+1:  ldr     s0, [x20, x22, lsl #2]
+    fsub    s0, s0, s8
+    fcmp    s0, s10
+    b.lt    5f
+    cbnz    w23, 3f
+    ldr     x1, [x28, #V_MODEL]         // first token: its text has to begin with a capital letter
+    ldr     x2, [x1, #H_TOKENS]         // (a question does not open in the middle of a sentence)
+    add     x2, x1, x2
+    ldr     w3, [x1, #H_NVOCAB]
+    add     x3, x3, #1
+    add     x3, x2, x3, lsl #2
+    ldr     w4, [x2, x22, lsl #2]
+    ldrb    w4, [x3, x4]
+    sub     w4, w4, #'A'
+    cmp     w4, #25
+    b.hi    5f
+    ldr     w1, [x28, #V_QN]            // and it may not have opened an earlier question of this dialog
+    add     x2, x28, #V_QBAN
+2:  cbz     w1, 3f
+    sub     w1, w1, #1
+    ldr     w3, [x2, x1, lsl #2]
+    cmp     w3, w22
+    b.eq    5f
+    b       2b
+3:  cmp     w23, #3
+    b.hs    31f
+    fmov    s0, #1.0                    // the opening: every candidate the same weight
+    b       4f
+31: bl      expf                        // later: weight = e^(score - best)
+4:  fadd    s9, s9, s0
+    ldr     x0, [x28, #V_RNG]
+    mrs     x1, cntpct_el0
+    eor     x0, x0, x1
+    LDI     x1, 0x9E3779B97F4A7C15
+    mul     x0, x0, x1
+    eor     x0, x0, x0, lsr #29
+    str     x0, [x28, #V_RNG]
+    lsr     x0, x0, #40
+    ucvtf   s1, w0, #24                 // 0 <= u < 1
+    fmul    s1, s1, s9
+    fcmp    s1, s0
+    csel    w19, w22, w19, lt
+5:  add     w22, w22, #1
+    cmp     w22, w21
+    b.lo    1b
+    cbnz    w23, 6f                     // remember how this question opened
+    ldr     w1, [x28, #V_QN]
+    cmp     w1, #QBAN_MAX
+    b.hs    6f
+    add     x2, x28, #V_QBAN
+    str     w19, [x2, x1, lsl #2]
+    add     w1, w1, #1
+    str     w1, [x28, #V_QN]
+6:  mov     w0, w19
+    ldr     d10, [sp, #72]
+    ldp     d8, d9, [sp, #56]
+    ldr     x23, [sp, #48]
+    ldp     x21, x22, [sp, #32]
+    ldp     x19, x20, [sp, #16]
+    ldp     x29, x30, [sp], #80
+    ret
+
+.else
 1:  mov     w0, #0x80                   // the user's text in the highlight colour
     str     w0, [x28, #V_ATTR]
     adr     x0, s_prompt
@@ -566,6 +876,8 @@ chat:
     mov     w0, #2
     bl      feed_list
     b       1b
+
+.endif                                  // DEMO_SELF
 
 s_prompt:   .asciz "> "
 s_stats:    .asciz "\n[%d tokens, %t t/s, context %d of %d]\n"
