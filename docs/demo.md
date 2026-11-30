@@ -45,32 +45,6 @@ The loop, about four and a half minutes, then it repeats for as long as the mach
 
 During a pause the answer stays on screen and nothing moves except the colour wave in the logo.
 
-## Photos
-
-1. Hero shot: the whole machine at a three-quarter angle, lid open, in one of the 16 s pauses of the loop, so a finished answer and the big `2.7 t/s` are on screen and the map has no dark cells.
-2. Loading, two kinds. The colourful fill with the percentage only lasts the first 13 seconds, so film it and take a frame. The quieter one is better for a still photo: after the first answer the dark cells turn lighter row by row for about two and a half minutes.
-3. The map with orange cells: only during the first answer after power-on. Later answers show pink only, because nothing comes from the card any more. For orange, switch the machine off and on again.
-4. Close-up of the screen in the middle of an answer in the loop: pink cells and the grey marker bar above the map that shows the layer being computed.
-5. Close-up of the bottom left: `9972 bytes` and `Raspberry Pi 4, 8 GB RAM`.
-6. The open case: the Pi 4, the Teensy, the flat cable to the keyboard, the panel's connectors.
-7. The SD card on the keyboard: the whole machine, program and model.
-8. Hands on the keyboard: the text appears by itself, so this one is staged. Rest the hands on the keys during step 4 or 6.
-
-## Videos, one take each
-
-1. Cold boot, about 40 s: power switch, firmware, the map filling, the prompt, the first question typing itself. This is the 13 seconds to the prompt.
-2. Slow and fast, the same question: the first `tell me a joke` right after boot (about a minute, orange cells) and the one in step 2 of the loop (a few seconds). Cut them next to each other. It shows what the loading in the background is for.
-3. Time-lapse of the map filling after the first answer, about two and a half minutes of real time.
-4. One question with a short answer: step 4, the haiku, about 20 s from the first letter to the end.
-5. Esc: step 1 or step 9. Start filming when an answer has finished; the screen clears 16 s later.
-6. The code answer, step 10, if a longer clip is wanted.
-
-## If something looks wrong
-
-- Nothing is typed after the prompt: the first key comes about 6 s after the prompt. Between the first answer and the loop the program waits for the full map; that takes minutes and is intended.
-- The first answer is very slow: intended, see above.
-- `E03` or `E05` with a number: the card could not be read. Power off and on.
-
 # Demo 2: the model talks with itself
 
 `release/pi4-selftalk/kernel_selftalk.img`. No keyboard, no script: the model writes the question itself, answers it, writes the next question, and so on. Nothing in the program names a subject.
